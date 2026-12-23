@@ -65,6 +65,14 @@ jobs:
         with:
           ref: main
       - run: base64 -d web/assets/og-image.png.b64 > web/assets/og-image.png
+      - name: Include installers so downloads never ask for GitHub sign-in
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p web/downloads
+          gh release download v0.1.0 --pattern 'MoonClient-Setup-0.1.0.exe' --dir web/downloads --clobber
+          gh release download v0.1.0 --pattern 'MoonClient-Bedrock-*.apk' --dir web/downloads --clobber
+          ls -lh web/downloads
       - uses: actions/configure-pages@v5
         with:
           enablement: true
