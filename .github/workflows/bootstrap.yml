@@ -1,0 +1,75 @@
+name: Bootstrap MoonClient source
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download source zip from release and unpack into repo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v0.1.0 --pattern 'MoonClient-codigo-0.1.0.zip' --clobber
+          rm -rf /tmp/moonclient-src && mkdir -p /tmp/moonclient-src
+          unzip -q -o MoonClient-codigo-0.1.0.zip -d /tmp/moonclient-src
+          rsync -a --exclude '.github/' --exclude 'node_modules/' --exclude 'dist/' /tmp/moonclient-src/moonclient/ ./
+          rm -f MoonClient-codigo-0.1.0.zip
+          git config user.name "SoyHckrcitoo"
+          git config user.email "219425152+SoyHckrcitoo@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet || git commit -m "MoonClient 0.1.0: launcher, Moon Library, Moon Cosmetics, AI Studio, Bedrock y web"
+          git push
+  build-windows:
+    needs: unpack
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Restore binary assets
+        shell: pwsh
+        run: |
+          [IO.File]::WriteAllBytes("build/icon.ico", [Convert]::FromBase64String((Get-Content build/icon.ico.b64 -Raw)))
+          [IO.File]::WriteAllBytes("build/icon.png", [Convert]::FromBase64String((Get-Content build/icon.png.b64 -Raw)))
+      - run: npm ci
+      - run: node cosmetics/generate-assets.cjs
+      - run: npm test
+      - run: npx electron-builder --win nsis portable --x64 --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MoonClient-Windows
+          path: dist/*.exe
+          if-no-files-found: error
+      - name: Upload installer to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.1.0 dist/MoonClient-Setup-0.1.0.exe --clobber
+  pages:
+    needs: unpack
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: base64 -d web/assets/og-image.png.b64 > web/assets/og-image.png
+      - uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v4
