@@ -28,31 +28,40 @@
     <a href="#launcher">Launcher</a>
     <a href="#faq">FAQ</a>
   </nav>
-  <a class="btn btn-small" href="https://github.com/SoyHckrcitoo/moonclient/releases/latest">Descargar</a>
+  <a class="btn btn-small" data-download href="https://github.com/SoyHckrcitoo/moonclient/releases/latest">Descargar</a>
 </header>
 
 <main id="contenido">
   <!-- HERO -->
   <section class="hero">
-    <div class="glow glow-a" aria-hidden="true"></div>
-    <div class="glow glow-b" aria-hidden="true"></div>
+    <canvas class="stars" id="stars" aria-hidden="true"></canvas>
+    <div class="glow glow-a" data-parallax="0.18" aria-hidden="true"></div>
+    <div class="glow glow-b" data-parallax="-0.12" aria-hidden="true"></div>
+    <div class="orbit orbit-a" data-parallax="0.3" aria-hidden="true"></div>
+    <div class="orbit orbit-b" data-parallax="-0.22" aria-hidden="true"></div>
     <div class="hero-inner reveal">
       <img class="hero-logo" src="assets/logo.svg" alt="Logotipo de MoonClient: luna creciente con órbita" width="92" height="92">
-      <p class="eyebrow">Cliente + launcher para Minecraft Java · Windows 10/11</p>
+      <p class="eyebrow" id="device-eyebrow">Cliente + launcher para Minecraft Java · Windows 10/11</p>
       <h1>Your Minecraft.<br><span>Your Universe.</span></h1>
-      <p class="lead">Un cliente premium con identidad propia: módulos HUD y PvP, una biblioteca unificada de mods, perfiles aislados y un launcher que descarga, verifica y lanza el juego oficial sin tocar tu cuenta.</p>
+      <p class="lead" id="device-lead">Un cliente premium con identidad propia: módulos HUD y PvP, una biblioteca unificada de mods, perfiles aislados y un launcher que descarga, verifica y lanza el juego oficial sin tocar tu cuenta.</p>
       <div class="hero-cta">
-        <a class="btn btn-big" href="https://github.com/SoyHckrcitoo/moonclient/releases/latest">
+        <a class="btn btn-big" data-download href="https://github.com/SoyHckrcitoo/moonclient/releases/latest">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4.5-4.5M12 15 7.5 10.5M4 20h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Descargar para Windows
+          <span data-download-label>Descargar para Windows</span>
         </a>
         <a class="btn btn-ghost btn-big" href="https://github.com/SoyHckrcitoo/moonclient">Ver el código en GitHub</a>
       </div>
-      <p class="fineprint">Fase 1 en desarrollo activo. El botón lleva a la última release de GitHub. El instalador aún no está firmado con certificado de pago, así que Windows SmartScreen puede mostrar un aviso la primera vez.</p>
+      <p class="fineprint" id="device-note">Fase 1 en desarrollo activo. El botón lleva a la última release de GitHub. El instalador aún no está firmado con certificado de pago, así que Windows SmartScreen puede mostrar un aviso la primera vez.</p>
+      <div class="platform-switch" role="group" aria-label="Elegir plataforma de descarga">
+        <span id="device-detected">Detectando tu dispositivo…</span>
+        <button type="button" data-platform="windows">Windows</button>
+        <button type="button" data-platform="android">Android</button>
+        <button type="button" data-platform="other">Otras</button>
+      </div>
     </div>
 
     <!-- Vista previa ilustrada del launcher (HTML/CSS, no es una captura) -->
-    <figure class="mock reveal" aria-label="Vista previa ilustrada de la interfaz del launcher de MoonClient">
+    <figure class="mock reveal" data-tilt aria-label="Vista previa ilustrada de la interfaz del launcher de MoonClient">
       <div class="mock-window">
         <div class="mock-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><em>MoonClient</em></div>
         <div class="mock-body">
@@ -162,7 +171,7 @@
           <li>Progreso real de descarga y logs legibles si algo falla</li>
         </ul>
       </div>
-      <div class="card reveal">
+      <div class="card reveal" id="card-requisitos">
         <h3>Requisitos</h3>
         <dl class="reqs">
           <div><dt>Sistema</dt><dd>Windows 10 u 11 (64 bits)</dd></div>
@@ -184,7 +193,7 @@
     <div class="grid grid-3">
       <article class="card reveal"><h3>Moon Cosmetics</h3><p>60 cosméticos propios: auras, capas, alas, sombreros, máscaras, mascotas, emotes y badges con rarezas, inventario, favoritos y presets. Cero pagos, cero monedas, cero cajas de botín.</p><span class="chip">Gratis</span></article>
       <article class="card reveal"><h3>Moon AI Studio</h3><p>Describe un cosmético y genera su textura real con editor de color, escala y transparencia, con moderación siempre activa. Generación local gratuita y proveedor IA externo opcional con tu clave.</p><span class="chip">Gratis</span></article>
-      <article class="card reveal"><h3>MoonClient Bedrock</h3><p>Versión pequeña para Android que exige Minecraft Bedrock oficial instalado desde Google Play: servidores, overlay HUD, packs y generador de skins. Mejorará poco a poco.</p><span class="chip">APK en la release</span></article>
+      <article class="card reveal" id="card-bedrock"><h3>MoonClient Bedrock</h3><p>Versión pequeña para Android que exige Minecraft Bedrock oficial instalado desde Google Play: servidores, overlay HUD, packs y generador de skins. Mejorará poco a poco.</p><span class="chip">APK en la release</span></article>
     </div>
   </section>
 
@@ -195,10 +204,10 @@
       <h2>Código abierto.<br>Sin letra pequeña.</h2>
       <p class="lead">El launcher, los módulos y esta web viven en GitHub. Puedes leer cómo se autentica, qué descarga y a dónde, antes de instalar nada.</p>
       <div class="hero-cta">
-        <a class="btn btn-big" href="https://github.com/SoyHckrcitoo/moonclient/releases/latest">Descargar para Windows</a>
+        <a class="btn btn-big" data-download href="https://github.com/SoyHckrcitoo/moonclient/releases/latest"><span data-download-label>Descargar para Windows</span></a>
         <a class="btn btn-ghost btn-big" href="https://github.com/SoyHckrcitoo/moonclient">Repositorio en GitHub</a>
       </div>
-      <p class="fineprint">Instalador sin firmar por ahora: SmartScreen puede avisar. Tus ajustes y perfiles se conservan al actualizar.</p>
+      <p class="fineprint" id="device-note-2">Instalador sin firmar por ahora: SmartScreen puede avisar. Tus ajustes y perfiles se conservan al actualizar.</p>
     </div>
   </section>
 
