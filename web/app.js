@@ -6,20 +6,20 @@
   var PLATFORMS = {
     windows: {
       name: "Windows",
-      url: RELEASE + "/download/v0.1.0/MoonClient-Setup-0.1.0.exe",
+      url: "downloads/MoonClient-Setup-0.1.0.exe",
       label: "Descargar para Windows",
       eyebrow: "Cliente + launcher para Minecraft Java · Windows 10/11",
       lead: "Estás en Windows: MoonClient es tu cliente y launcher premium de Minecraft Java, con módulos HUD y PvP, Moon Library con Modrinth y CurseForge, perfiles aislados y cosméticos gratis.",
-      note: "Descarga directa del instalador NSIS desde la release oficial de GitHub. Aún no está firmado con certificado de pago, así que SmartScreen puede avisar la primera vez: «Más información» → «Ejecutar de todas formas».",
+      note: "Descarga directa desde esta web, sin cuenta de GitHub ni iniciar sesión. Aún no está firmado con certificado de pago, así que SmartScreen puede avisar la primera vez: «Más información» → «Ejecutar de todas formas».",
       note2: "Instalador sin firmar por ahora: SmartScreen puede avisar. Tus ajustes y perfiles se conservan al actualizar."
     },
     android: {
       name: "Android",
-      url: RELEASE + "/download/v0.1.0/MoonClient-Bedrock-0.4.0.apk",
+      url: "downloads/MoonClient-Bedrock-0.4.0.apk",
       label: "Descargar APK para Android",
       eyebrow: "MoonClient Bedrock · Android · Requiere Minecraft de Google Play",
       lead: "Estás en Android: MoonClient Bedrock es la versión pequeña para tu teléfono, con módulos integrados dentro del juego mediante packs oficiales, HUD en pantalla, 35.000 cosméticos y buscador de skins NameMC. Exige Minecraft Bedrock oficial instalado desde Google Play y mejorará poco a poco.",
-      note: "Descarga directa del APK (367 KB) desde la release oficial de GitHub. Android te pedirá permitir instalar desde tu navegador. MoonClient no incluye Minecraft: si no lo tienes, la app te manda a su ficha oficial de Google Play.",
+      note: "Descarga directa del APK (382 KB) desde esta web, sin cuenta de GitHub ni iniciar sesión. Android te pedirá permitir instalar desde tu navegador. MoonClient no incluye Minecraft: si no lo tienes, la app te manda a su ficha oficial de Google Play.",
       note2: "APK firmado en modo debug por ahora. Necesitas Minecraft Bedrock oficial de Google Play para jugar; MoonClient no lo incluye ni lo modifica."
     },
     other: {
