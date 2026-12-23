@@ -43,7 +43,7 @@ test('zip: ida y vuelta con deflate y store', () => {
 });
 
 test('rutas: safeJoin rechaza ../, absolutas y unidades', () => {
-  const base = '/tmp/moon-instancia';
+  const base = path.resolve('/tmp/moon-instancia');
   assert.equal(util.safeJoin(base, 'mods/sodium.jar'), path.join(base, 'mods', 'sodium.jar'));
   for (const mala of ['../fuera.jar', 'mods/../../fuera.jar', '/etc/passwd', 'C:\\Windows\\x', '..\\fuera']) {
     assert.throws(() => util.safeJoin(base, mala), /no permitida|sale de/, mala);
