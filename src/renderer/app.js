@@ -237,6 +237,7 @@ function updateStatusText(u) {
   if (u.state === 'lista') return `Actualización ${u.downloadedVersion || u.latestVersion} lista: reinicia MoonClient para aplicarla`;
   if (u.state === 'actualizado') return `Estás en la última versión (${u.currentVersion})`;
   if (u.state === 'instalando') return 'Instalando actualización… MoonClient se reiniciará solo';
+  if (u.state === 'error-instalacion') return u.detail || 'No se pudo iniciar el instalador de la actualización';
   if (u.state === 'error' || u.state === 'sin-releases') return u.detail || 'No se pudo comprobar';
   return u.message || u.state || 'Sin comprobar';
 }
@@ -249,7 +250,7 @@ function updateLastCheckText(u) {
 function renderUpdateBadge(u) {
   const badge = $('#update-badge');
   if (!badge) return;
-  if (!u || !['descargando', 'lista', 'actualizacion-disponible'].includes(u.state)) {
+  if (!u || !['descargando', 'lista', 'actualizacion-disponible', 'error-instalacion'].includes(u.state)) {
     badge.classList.add('hidden');
     return;
   }
@@ -259,6 +260,9 @@ function renderUpdateBadge(u) {
     badge.innerHTML = `${icon('download')}<span>Actualizando… ${u.progress || 0}%</span>`
       + `<span class="update-badge-bar"><span style="width:${u.progress || 0}%"></span></span>`;
     badge.title = `Descargando MoonClient ${u.latestVersion || ''} en segundo plano`;
+  } else if (u.state === 'error-instalacion') {
+    badge.innerHTML = `${icon('refresh')}<span>Error al actualizar · Reintentar</span>`;
+    badge.title = u.detail || 'No se pudo iniciar el instalador. Pulsa para reintentar.';
   } else if (u.state === 'lista') {
     badge.innerHTML = `${icon('refresh')}<span>Actualización lista · Reiniciar</span>`;
     badge.title = `MoonClient ${u.downloadedVersion || u.latestVersion} descargada. Pulsa para reiniciar y actualizar.`;
@@ -266,6 +270,11 @@ function renderUpdateBadge(u) {
     badge.innerHTML = `${icon('download')}<span>Nueva versión ${esc(u.latestVersion)}</span>`;
     badge.title = 'Hay una versión nueva de MoonClient';
   }
+}
+async function openUpdateFolder(btn) {
+  if (btn) btn.disabled = true;
+  await act(() => invoke('update:openFolder'));
+  if (btn) btn.disabled = false;
 }
 async function restartAndUpdate(btn) {
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Actualizando…'; }
@@ -276,7 +285,7 @@ async function restartAndUpdate(btn) {
 function showUpdateBanner(u) {
   renderUpdateBadge(u);
   let banner = $('#update-banner');
-  const showable = u && ['actualizacion-disponible', 'lista'].includes(u.state);
+  const showable = u && ['actualizacion-disponible', 'lista', 'error-instalacion'].includes(u.state);
   if (!showable || state.updateDismissed === (u.downloadedVersion || u.latestVersion)) {
     if (banner) banner.remove();
     return;
@@ -289,18 +298,24 @@ function showUpdateBanner(u) {
     document.body.appendChild(banner);
   }
   const ready = u.state === 'lista';
+  const failed = u.state === 'error-instalacion';
   banner.innerHTML = `
     <div class="update-banner-text">
-      <strong>${icon(ready ? 'check' : 'download')} ${ready
-        ? `Actualización lista: MoonClient ${esc(u.downloadedVersion || u.latestVersion)}`
-        : `Nueva versión de MoonClient: ${esc(u.latestVersion)}`}</strong>
-      <span>${ready
-        ? 'Ya está descargada. Reinicia y se instala sola encima, sin desinstalar y conservando tus datos. Si cierras la app, se aplica al salir.'
-        : `Tienes la ${esc(u.currentVersion)}. Se descargará en segundo plano y se instalará encima, sin desinstalar y conservando tus datos.`}</span>
-      ${u.notes ? `<details><summary>Notas de la versión</summary><pre>${esc(u.notes)}</pre></details>` : ''}
+      <strong>${icon(failed ? 'refresh' : ready ? 'check' : 'download')} ${failed
+        ? `No se pudo instalar MoonClient ${esc(u.downloadedVersion || u.latestVersion)}`
+        : ready
+          ? `Actualización lista: MoonClient ${esc(u.downloadedVersion || u.latestVersion)}`
+          : `Nueva versión de MoonClient: ${esc(u.latestVersion)}`}</strong>
+      <span>${failed
+        ? esc(u.detail || 'El instalador no arrancó. MoonClient sigue abierto: reintenta o instala a mano desde la carpeta de la actualización.')
+        : ready
+          ? 'Ya está descargada. Reinicia y se instala sola encima, sin desinstalar y conservando tus datos. Si cierras la app, se aplica al salir.'
+          : `Tienes la ${esc(u.currentVersion)}. Se descargará en segundo plano y se instalará encima, sin desinstalar y conservando tus datos.`}</span>
+      ${u.notes && !failed ? `<details><summary>Notas de la versión</summary><pre>${esc(u.notes)}</pre></details>` : ''}
     </div>
     <div class="update-banner-actions">
-      <button class="btn btn-primary btn-sm" id="update-now">${icon('refresh')}${ready ? 'Reiniciar y actualizar' : 'Descargar y actualizar'}</button>
+      <button class="btn btn-primary btn-sm" id="update-now">${icon('refresh')}${failed ? 'Reintentar' : ready ? 'Reiniciar y actualizar' : 'Descargar y actualizar'}</button>
+      ${failed ? `<button class="btn btn-ghost btn-sm" id="update-open-folder">${icon('download')}Abrir carpeta de la actualización</button>` : ''}
       <button class="btn btn-ghost btn-sm" id="update-later">Más tarde</button>
     </div>`;
   $('#update-later', banner).addEventListener('click', () => {
@@ -308,6 +323,8 @@ function showUpdateBanner(u) {
     banner.remove();
   });
   $('#update-now', banner).addEventListener('click', (e) => restartAndUpdate(e.currentTarget));
+  const openFolderBtn = $('#update-open-folder', banner);
+  if (openFolderBtn) openFolderBtn.addEventListener('click', (e) => openUpdateFolder(e.currentTarget));
 }
 async function checkUpdatesManual(btn) {
   if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Buscando…'; }
@@ -1392,8 +1409,10 @@ function renderSettings() {
           ${switchRow('autoUpdate', 'Actualizar automáticamente', 'Comprueba al abrir y cada 4 horas, descarga la nueva versión en segundo plano y la aplica al reiniciar o al cerrar, como Discord. Sin descargar instaladores a mano.')}
           <div class="row" style="margin-top:13px">
             <button class="btn btn-primary btn-sm" id="set-check-update">${icon('refresh')}Buscar actualizaciones</button>
-            ${state.info && state.info.updateStatus && ['actualizacion-disponible', 'lista'].includes(state.info.updateStatus.state)
-              ? `<button class="btn btn-ghost btn-sm" id="set-install-update">${icon('refresh')}${state.info.updateStatus.state === 'lista' ? 'Reiniciar y actualizar' : 'Descargar y actualizar a ' + esc(state.info.updateStatus.latestVersion)}</button>` : ''}
+            ${state.info && state.info.updateStatus && ['actualizacion-disponible', 'lista', 'error-instalacion'].includes(state.info.updateStatus.state)
+              ? `<button class="btn btn-ghost btn-sm" id="set-install-update">${icon('refresh')}${state.info.updateStatus.state === 'error-instalacion' ? 'Reintentar actualización' : state.info.updateStatus.state === 'lista' ? 'Reiniciar y actualizar' : 'Descargar y actualizar a ' + esc(state.info.updateStatus.latestVersion)}</button>` : ''}
+            ${state.info && state.info.updateStatus && state.info.updateStatus.state === 'error-instalacion'
+              ? `<button class="btn btn-ghost btn-sm" id="set-open-update-folder">${icon('download')}Abrir carpeta de la actualización</button>` : ''}
           </div>
           <p class="hint" style="margin-top:12px">Versión instalada: ${esc((state.info && state.info.version) || '?')}<br>
             Estado de actualización: ${esc(updateStatusText(state.info && state.info.updateStatus))}<br>
@@ -1512,6 +1531,8 @@ function renderSettings() {
   if (installBtn) installBtn.addEventListener('click', async (e) => {
     restartAndUpdate(e.currentTarget);
   });
+  const openFolderBtn = $('#set-open-update-folder', root);
+  if (openFolderBtn) openFolderBtn.addEventListener('click', (e) => openUpdateFolder(e.currentTarget));
 }
 
 /* ---------- Logs ---------- */
@@ -1573,6 +1594,7 @@ function bindEvents() {
   });
   window.moon.on('update:status', (p) => {
     if (state.info) state.info.updateStatus = p;
+    if (p && p.state === 'error-instalacion') state.updateDismissed = null;
     addLog('Actualización: ' + updateStatusText(p), 'log-sys');
     showUpdateBanner(p);
     if (state.section === 'home') renderHome();
@@ -1589,6 +1611,7 @@ function bindEvents() {
   if (badge) badge.addEventListener('click', () => {
     const u = state.info && state.info.updateStatus;
     if (u && u.state === 'lista') restartAndUpdate(badge);
+    else if (u && u.state === 'error-instalacion') { state.updateDismissed = null; showUpdateBanner(u); }
     else { state.updateDismissed = null; showUpdateBanner(u); }
   });
 }

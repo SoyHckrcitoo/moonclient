@@ -51,26 +51,142 @@ function expectedSha256(release, asset) {
   const labelled = body.match(/sha-?256\s*[:=]?\s*([0-9a-f]{64})/i);
   return labelled ? labelled[1].toLowerCase() : '';
 }
+const LAUNCH_TIMEOUT_MS = 90 * 1000;
+const STARTED_MARKER = 'MOON_INSTALLER_STARTED';
+
 /**
  * Lanza el instalador NSIS en silencio (/S) encima de la instalación
- * actual. Con relaunch, un ayudante espera a que el instalador termine
- * y vuelve a abrir MoonClient (como Discord). Sin relaunch (al cerrar
- * la app) solo instala.
+ * actual y RESUELVE solo cuando consta que arrancó; rechaza si no.
+ *
+ * Por qué no spawn directo del .exe (bug real 0.1.0 -> 0.2.0, EACCES):
+ * spawn usa CreateProcess, que no pasa por ShellExecute: si el
+ * instalador pide elevación, SmartScreen/antivirus lo bloquea o el
+ * archivo lleva Mark of the Web, CreateProcess falla con EACCES y,
+ * sin listener de 'error' en el hijo, Electron lo convierte en
+ * «Uncaught Exception» y la app muere sin actualizar.
+ *
+ * En Windows se lanza SIEMPRE vía PowerShell Start-Process
+ * (ShellExecute: maneja UAC/SmartScreen), quitando antes el MOTW con
+ * Unblock-File (best-effort). El ayudante escribe STARTED_MARKER en
+ * stdout en cuanto el instalador arranca, espera a que termine
+ * (incluido el proceso hijo que forkea NSIS) y relanza la app si
+ * relaunch. Si PowerShell no puede ni arrancar el instalador, se
+ * intenta el fallback shell.openPath (instalador interactivo).
+ * Todos los errores se capturan: nunca uncaught exception.
  */
-function defaultLaunchInstaller(file, { exePath = '', relaunch = true, platform = process.platform, spawnFn = spawn } = {}) {
+function launchViaPowerShell(file, { exePath, relaunch, spawnFn, timeoutMs }) {
   const psQuote = (s) => `'${String(s).replace(/'/g, "''")}'`;
-  if (platform === 'win32' && relaunch && exePath) {
-    const script = `$p = Start-Process -FilePath ${psQuote(file)} -ArgumentList '/S' -PassThru; `
-      + `$p.WaitForExit(); Start-Process -FilePath ${psQuote(exePath)}`;
-    const child = spawnFn('powershell.exe',
-      ['-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', script],
-      { detached: true, stdio: 'ignore', windowsHide: true });
-    if (child && child.unref) child.unref();
-    return child;
+  const setupName = path.basename(file).replace(/\.exe$/i, '');
+  const script = [
+    `try { Unblock-File -LiteralPath ${psQuote(file)} -ErrorAction SilentlyContinue } catch {}`,
+    `try { $p = Start-Process -FilePath ${psQuote(file)} -ArgumentList '/S' -PassThru -ErrorAction Stop } `
+      + `catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }`,
+    `[Console]::Out.WriteLine('${STARTED_MARKER}'); [Console]::Out.Flush()`,
+    `try { $p.WaitForExit() } catch {}`,
+    // NSIS forkea un hijo que hace la instalación real: esperar a que
+    // no quede ningún proceso del instalador antes de relanzar.
+    `$deadline = (Get-Date).AddMinutes(10); `
+      + `while ((Get-Date) -lt $deadline -and (Get-Process -ErrorAction SilentlyContinue | `
+      + `Where-Object { $_.ProcessName -like ${psQuote(setupName + '*')} })) { Start-Sleep -Milliseconds 500 }`,
+    relaunch && exePath
+      ? `try { Start-Process -FilePath ${psQuote(exePath)} -ErrorAction SilentlyContinue } catch {}`
+      : '',
+  ].filter(Boolean).join('; ');
+  return new Promise((resolve, reject) => {
+    let child;
+    try {
+      child = spawnFn('powershell.exe',
+        ['-NoProfile', '-WindowStyle', 'Hidden', '-ExecutionPolicy', 'Bypass', '-Command', script],
+        { detached: true, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
+    } catch (e) { reject(e); return; }
+    let settled = false;
+    let stdout = '';
+    let stderr = '';
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      const err = new Error('El instalador no confirmó su arranque a tiempo. '
+        + 'Si Windows SmartScreen o el antivirus muestra un aviso, permite la instalación y reintenta.');
+      err.code = 'LAUNCH_TIMEOUT';
+      err.noFallback = true; // puede arrancar aún: no lanzar un segundo instalador
+      reject(err);
+    }, timeoutMs);
+    if (timer.unref) timer.unref();
+    const done = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      fn(value);
+    };
+    // Listener permanente: un 'error' sin listener es el crash de la 0.1.0.
+    child.on('error', (e) => done(reject, e));
+    if (child.stdout) {
+      child.stdout.on('data', (chunk) => {
+        stdout += chunk;
+        if (stdout.includes(STARTED_MARKER)) {
+          if (child.unref) child.unref();
+          if (child.stdout.unref) child.stdout.unref();
+          if (child.stderr && child.stderr.unref) child.stderr.unref();
+          done(resolve, { via: 'powershell', pid: child.pid || null });
+        }
+      });
+      child.stdout.on('error', () => {});
+    }
+    if (child.stderr) {
+      child.stderr.on('data', (chunk) => { stderr += chunk; });
+      child.stderr.on('error', () => {});
+    }
+    child.on('exit', (code) => {
+      const detail = stderr.trim().split(/\r?\n/).filter(Boolean).pop() || '';
+      const err = new Error(detail || `El ayudante de instalación terminó sin arrancar el instalador (código ${code}).`);
+      err.code = 'LAUNCH_FAILED';
+      done(reject, err);
+    });
+  });
+}
+
+function launchDirect(file, { platform, spawnFn }) {
+  return new Promise((resolve, reject) => {
+    let child;
+    try {
+      child = spawnFn(file, platform === 'win32' ? ['/S'] : [], { detached: true, stdio: 'ignore' });
+    } catch (e) { reject(e); return; }
+    let settled = false;
+    child.on('error', (e) => { if (!settled) { settled = true; reject(e); } });
+    child.on('spawn', () => {
+      if (settled) return;
+      settled = true;
+      if (child.unref) child.unref();
+      resolve({ via: 'spawn', pid: child.pid || null });
+    });
+  });
+}
+
+async function defaultLaunchInstaller(file, {
+  exePath = '', relaunch = true, platform = process.platform,
+  spawnFn = spawn, openPathFn = null, timeoutMs = LAUNCH_TIMEOUT_MS,
+} = {}) {
+  let stat = null;
+  try { stat = fs.statSync(file); } catch { /* se trata abajo */ }
+  if (!stat || !stat.isFile() || stat.size === 0) {
+    const err = new Error(`El instalador descargado no existe o está vacío: ${file}`);
+    err.code = 'INSTALLER_MISSING';
+    throw err;
   }
-  const child = spawnFn(file, platform === 'win32' ? ['/S'] : [], { detached: true, stdio: 'ignore' });
-  if (child && child.unref) child.unref();
-  return child;
+  if (platform !== 'win32') return launchDirect(file, { platform, spawnFn });
+  try {
+    return await launchViaPowerShell(file, { exePath, relaunch, spawnFn, timeoutMs });
+  } catch (e) {
+    if (e.noFallback || !openPathFn) throw e;
+    // Fallback: ShellExecute vía Electron (instalador interactivo; el
+    // usuario pulsa «Instalar»). openPath devuelve '' si fue bien.
+    let openError = '';
+    try { openError = await openPathFn(file); } catch (oe) { openError = oe.message || String(oe); }
+    if (!openError) return { via: 'openPath', interactive: true };
+    const err = new Error(`${e.message} Tampoco se pudo abrir el instalador a mano: ${openError}`);
+    err.code = e.code || 'LAUNCH_FAILED';
+    throw err;
+  }
 }
 
 class Updater {
@@ -80,6 +196,9 @@ class Updater {
     this.fetchImpl = options.fetchImpl || null;
     this.downloadDir = options.downloadDir || null;
     this.launchInstaller = options.launchInstaller || null;
+    this.openPathFn = options.openPathFn || null;
+    this.spawnFn = options.spawnFn || null;
+    this.launchTimeoutMs = options.launchTimeoutMs || LAUNCH_TIMEOUT_MS;
     this.exePath = options.exePath || '';
     this.downloadFn = options.downloadFn || downloadFile;
     this.hashFn = options.hashFn || ((file) => hashFile(file, 'sha256'));
@@ -96,7 +215,7 @@ class Updater {
     this.installing = false;
     this.status = {
       state: 'sin-comprobar', currentVersion, latestVersion: '', url: '', notes: '',
-      assetName: '', progress: 0, lastCheckAt: '', downloadedVersion: '', detail: '',
+      assetName: '', progress: 0, lastCheckAt: '', downloadedVersion: '', detail: '', filePath: '',
     };
   }
   getStatus() { return { ...this.status }; }
@@ -137,7 +256,7 @@ class Updater {
     this.pending = pending;
     return this.setStatus({
       state: 'lista', latestVersion: pending.version, downloadedVersion: pending.version,
-      assetName: pending.assetName || path.basename(pending.file), progress: 100,
+      assetName: pending.assetName || path.basename(pending.file), progress: 100, filePath: pending.file,
       detail: `Actualización ${pending.version} lista para instalar.`,
     });
   }
@@ -260,7 +379,7 @@ class Updater {
       };
       this.savePending();
       return this.setStatus({
-        state: 'lista', progress: 100, downloadedVersion: this.pending.version,
+        state: 'lista', progress: 100, downloadedVersion: this.pending.version, filePath: dest,
         detail: `Actualización ${this.pending.version} lista. Reinicia MoonClient para aplicarla.`,
       });
     })();
@@ -270,37 +389,71 @@ class Updater {
     if (!this.downloading) this.download().catch(() => {}); // el error queda en el estado
     return this.downloading;
   }
-  /** Instala la actualización descargada y relanza la app. */
+  launch(file, relaunch) {
+    if (this.launchInstaller) return this.launchInstaller(file, { relaunch });
+    return defaultLaunchInstaller(file, {
+      exePath: this.exePath, relaunch,
+      openPathFn: this.openPathFn,
+      spawnFn: this.spawnFn || undefined,
+      timeoutMs: this.launchTimeoutMs,
+    });
+  }
+  /** Error de arranque: estado visible, pending intacto para reintentar. */
+  launchFailed(e) {
+    this.installing = false;
+    const version = this.pending && this.pending.version;
+    const detail = `No se pudo iniciar el instalador de MoonClient ${version}: ${e.message} `
+      + 'MoonClient sigue abierto y tus datos están a salvo. Pulsa «Reintentar» o abre la carpeta '
+      + 'de la actualización e instala a mano. Si Windows SmartScreen o el antivirus lo bloquea, '
+      + `permite ${this.pending ? path.basename(this.pending.file) : 'el instalador'} y reintenta.`;
+    this.setStatus({
+      state: 'error-instalacion', progress: 100,
+      downloadedVersion: version || '', latestVersion: version || this.status.latestVersion,
+      filePath: this.pending ? this.pending.file : '', detail,
+    });
+    const err = new Error(detail);
+    err.code = e.code || 'LAUNCH_FAILED';
+    return err;
+  }
+  /**
+   * Instala la actualización descargada y relanza la app. Solo
+   * resuelve {launched:true} cuando el instalador ARRANCÓ de verdad;
+   * si no, lanza y la app NO debe cerrarse (bug EACCES de la 0.1.0).
+   */
   async installAndRestart() {
     if (this.installing) return { launched: true, version: this.pending && this.pending.version };
     if (!this.pending) await this.download();
     if (!this.pending) throw new Error('No hay ninguna actualización descargada para instalar.');
     this.installing = true;
     const { file, version } = this.pending;
-    this.setStatus({ state: 'instalando', progress: 100, detail: `Instalando MoonClient ${version}… la app se reiniciará sola.` });
-    if (this.launchInstaller) await this.launchInstaller(file, { relaunch: true });
-    else defaultLaunchInstaller(file, { exePath: this.exePath, relaunch: true });
-    return { launched: true, filePath: file, version };
+    this.setStatus({ state: 'instalando', progress: 100, filePath: file, detail: `Instalando MoonClient ${version}… la app se reiniciará sola.` });
+    let result;
+    try {
+      result = await this.launch(file, true);
+    } catch (e) {
+      throw this.launchFailed(e);
+    }
+    return { launched: true, filePath: file, version, via: (result && result.via) || '', interactive: Boolean(result && result.interactive) };
   }
   /** Compatibilidad: descargar (si falta) e instalar reiniciando. */
   async downloadAndLaunch() { return this.installAndRestart(); }
   /**
    * Al cerrar la app con una actualización lista: instala en silencio
-   * encima sin relanzar (como Discord). Devuelve true si la lanzó.
+   * encima sin relanzar (como Discord). Devuelve true si se intentó.
+   * Si el arranque falla no hay crash: la pending queda guardada y al
+   * siguiente arranque vuelve a ofrecerse («lista») para reintentar.
    */
   applyOnQuit() {
     if (this.installing || !this.pending || !isNewer(this.pending.version, this.currentVersion)) return false;
     this.installing = true;
     try {
-      if (this.launchInstaller) {
-        const r = this.launchInstaller(this.pending.file, { relaunch: false });
-        if (r && r.catch) r.catch(() => {});
-      } else {
-        defaultLaunchInstaller(this.pending.file, { exePath: this.exePath, relaunch: false });
+      const r = this.launch(this.pending.file, false);
+      if (r && r.catch) {
+        r.catch((e) => { try { this.launchFailed(e); } catch { /* cerrando */ } });
       }
       return true;
-    } catch {
-      this.installing = false;
+    } catch (e) {
+      try { this.launchFailed(e); } catch { this.installing = false; }
       return false;
     }
   }
@@ -310,5 +463,5 @@ class Updater {
 }
 module.exports = {
   Updater, pickSetupAsset, isNewer, expectedSha256, defaultLaunchInstaller,
-  RELEASES_URL, CHECK_INTERVAL_MS,
+  RELEASES_URL, CHECK_INTERVAL_MS, LAUNCH_TIMEOUT_MS,
 };

@@ -8,7 +8,7 @@ const fsp = require('node:fs/promises');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const USER_AGENT = 'SoyHckrcitoo/MoonClient/0.1.0 (github.com/SoyHckrcitoo/moonclient)';
+const USER_AGENT = 'SoyHckrcitoo/MoonClient/0.2.1 (github.com/SoyHckrcitoo/moonclient)';
 const REGISTRY_FILE = 'moonclient-mods.json';
 const MAX_FILE_BYTES = 1024 * 1024 * 1024; // 1 GiB por archivo descargado/extraído
 

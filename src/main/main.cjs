@@ -58,6 +58,8 @@ app.whenReady().then(() => {
   const updater = new Updater(app.getVersion(), emit, {
     downloadDir: path.join(dataDir, 'updates'),
     exePath: app.getPath('exe'),
+    // Fallback ShellExecute si PowerShell no puede arrancar el Setup.
+    openPathFn: (p) => shell.openPath(p),
     isAutoEnabled: () => store.getSettingsInternal().autoUpdate !== false,
   });
   /* Al cerrar con una actualización descargada, se instala en silencio
@@ -122,12 +124,23 @@ app.whenReady().then(() => {
   handle('news:list', () => news.list());
   handle('update:check', () => updater.check({ manual: true }));
   handle('update:install', async () => {
+    /* Solo se cierra si el instalador arrancó de verdad; si el
+       arranque falla, installAndRestart lanza, el error se ve en la
+       UI y la app sigue abierta para reintentar (bug EACCES 0.1.0). */
     const r = await updater.installAndRestart();
-    /* El instalador silencioso espera a que cerremos y relanza la app. */
-    setTimeout(() => app.quit(), 600);
+    if (r.launched) setTimeout(() => app.quit(), 600);
     return r;
   });
   handle('update:download', () => updater.download());
+  handle('update:openFolder', async () => {
+    const dir = path.join(dataDir, 'updates');
+    fs.mkdirSync(dir, { recursive: true });
+    const file = updater.getStatus().filePath;
+    if (file && fs.existsSync(file)) { shell.showItemInFolder(file); return { opened: dir }; }
+    const err = await shell.openPath(dir);
+    if (err) throw new Error(err);
+    return { opened: dir };
+  });
   handle('backup:create', ({ instanceId }) => store.createBackup(resolveInstance(instanceId).id));
   handle('backup:list', ({ instanceId }) => store.listBackups(resolveInstance(instanceId).id));
   handle('backup:restore', ({ instanceId, file }) => store.restoreBackup(resolveInstance(instanceId).id, file));

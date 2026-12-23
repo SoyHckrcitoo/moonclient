@@ -165,19 +165,37 @@ test('error de red automático no lanza y queda en el estado', async () => {
   assert.match(status.detail, /sin red/);
 });
 
-test('instalador silencioso NSIS /S y relanzamiento en Windows', () => {
+test('instalador silencioso NSIS /S y relanzamiento en Windows', async () => {
+  const { EventEmitter } = require('node:events');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'moonupd-launch-'));
+  const setup = path.join(dir, 'MoonClient-Setup-0.2.0.exe');
+  fs.writeFileSync(setup, CONTENT);
   const calls = [];
-  const spawnFn = (cmd, args) => { calls.push([cmd, args]); return { unref() {} }; };
-  defaultLaunchInstaller('C:\\Users\\x\\MoonClient-Setup-0.2.0.exe', {
+  const spawnFn = (cmd, args) => {
+    calls.push([cmd, args]);
+    const child = new EventEmitter();
+    child.stdout = new EventEmitter(); child.stderr = new EventEmitter();
+    child.pid = 4242; child.unref = () => {};
+    setImmediate(() => child.stdout.emit('data', 'MOON_INSTALLER_STARTED\n'));
+    return child;
+  };
+  const r = await defaultLaunchInstaller(setup, {
     exePath: 'C:\\Users\\x\\AppData\\Local\\Programs\\MoonClient\\MoonClient.exe',
     relaunch: true, platform: 'win32', spawnFn,
   });
+  assert.equal(r.via, 'powershell');
   assert.equal(calls[0][0], 'powershell.exe');
-  assert.match(calls[0][1].join(' '), /\/S/);
-  assert.match(calls[0][1].join(' '), /WaitForExit/);
-  assert.match(calls[0][1].join(' '), /MoonClient\.exe/);
+  const script = calls[0][1].join(' ');
+  assert.match(script, /Unblock-File/);
+  assert.match(script, /Start-Process/);
+  assert.match(script, /\/S/);
+  assert.match(script, /WaitForExit/);
+  assert.match(script, /MoonClient\.exe/);
 
+  // Sin relaunch (al cerrar) tampoco se spawnea el .exe directo.
   calls.length = 0;
-  defaultLaunchInstaller('C:\\setup.exe', { relaunch: false, platform: 'win32', spawnFn });
-  assert.deepEqual(calls[0], ['C:\\setup.exe', ['/S']]);
+  const r2 = await defaultLaunchInstaller(setup, { relaunch: false, platform: 'win32', spawnFn });
+  assert.equal(r2.via, 'powershell');
+  assert.equal(calls[0][0], 'powershell.exe');
+  assert.doesNotMatch(calls[0][1].join(' '), /Programs/);
 });

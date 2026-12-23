@@ -4,7 +4,7 @@
 
 Cliente y launcher premium de Minecraft Java para Windows, con identidad y código propios de SoyHckrcitoo. Todo gratis: sin pagos, sin cosméticos de pago, sin saltarse la autenticación ni las licencias oficiales.
 
-## Qué funciona de verdad (núcleo, v0.2.0)
+## Qué funciona de verdad (núcleo, v0.2.1)
 
 - **Launcher Electron real** (main/preload aislados, renderer sin Node) con instalador NSIS (carpeta a elegir, accesos directos, desinstalador que conserva tus datos) y versión portable.
 - **Versiones oficiales**: manifiesto de Mojang (piston-meta), descarga del cliente, librerías con `rules` por SO/arquitectura, natives, assets y config de logging, todo con **SHA1 verificado**, progreso real por eventos, concurrencia limitada y reintentos. Reparar = re-verificar hashes y re-descargar lo dañado.
@@ -13,7 +13,7 @@ Cliente y launcher premium de Minecraft Java para Windows, con identidad y códi
 - **Lanzamiento real**: classpath y argumentos JVM/juego con los placeholders oficiales, RAM y argumentos JVM configurables, resolución/pantalla completa, modos de rendimiento, logs a archivo y en pantalla, parar el juego. **Sin cuenta Microsoft activa no lanza: no hay modo offline.**
 - **Perfiles/instancias aislados**: Vanilla, PvP, Survival, Hypixel, SkyBlock, Modded, Performance y Personalizado, cada uno con su carpeta (mods, config, saves), CRUD, duplicar y copias de seguridad zip con restauración.
 - **Módulos MoonClient**: configuración en `<instancia>/config/moonclient.json` (45+ módulos con posición/escala/color), editable desde el launcher y desde el juego.
-- **Noticias oficiales** de Minecraft con caché, y **actualizaciones automáticas estilo Discord/Lunar**: comprueba al abrir y cada 4 h, descarga la nueva versión en segundo plano verificando tamaño y SHA-256, avisa «Actualización lista» y se instala en silencio encima al reiniciar o al cerrar, sin descargar instaladores a mano ni perder datos.
+- **Noticias oficiales** de Minecraft con caché, y **actualizaciones automáticas estilo Discord/Lunar**: comprueba al abrir y cada 4 h, descarga la nueva versión en segundo plano verificando tamaño y SHA-256, avisa «Actualización lista» y se instala en silencio encima al reiniciar o al cerrar, sin descargar instaladores a mano ni perder datos. El instalador se lanza vía PowerShell `Start-Process` (ShellExecute, con `Unblock-File` previo) y fallback `shell.openPath`; si el arranque falla (p. ej. EACCES por SmartScreen/antivirus), la app sigue abierta con error visible, botón de reintento y «Abrir carpeta de la actualización» — nunca un crash sin capturar (arreglo 0.2.1 tras el EACCES real al actualizar 0.1.0 → 0.2.0).
 - Moon Library (Modrinth + CurseForge) y Moon Cosmetics + buscador de skins NameMC se cargan como módulos dinámicos; si no están en la build, la UI lo dice en vez de fingir.
 
 ## Bloqueos externos reales (no son bugs)

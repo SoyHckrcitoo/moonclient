@@ -15,7 +15,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parsePngHeader } = require('./cosmetics/png.cjs');
 
-const UA = 'SoyHckrcitoo/MoonClient/0.2.0 (github.com/SoyHckrcitoo/moonclient)';
+const UA = 'SoyHckrcitoo/MoonClient/0.2.1 (github.com/SoyHckrcitoo/moonclient)';
 const cache = new Map(); // url -> {at, body}
 const CACHE_MS = 10 * 60 * 1000;
 let lastRequestAt = 0;

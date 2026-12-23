@@ -6,7 +6,7 @@
   var PLATFORMS = {
     windows: {
       name: "Windows",
-      url: "downloads/MoonClient-Setup-0.2.0.exe",
+      url: "downloads/MoonClient-Setup-0.2.1.exe",
       label: "Descargar para Windows",
       eyebrow: "Cliente + launcher para Minecraft Java · Windows 10/11",
       lead: "Estás en Windows: MoonClient es tu cliente y launcher premium de Minecraft Java, con módulos HUD y PvP, Moon Library con Modrinth y CurseForge, perfiles aislados y cosméticos gratis.",
