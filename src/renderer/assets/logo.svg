@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MoonClient">
+  <defs>
+    <mask id="crescent">
+      <rect width="512" height="512" fill="black"/>
+      <circle cx="238" cy="256" r="150" fill="white"/>
+      <circle cx="318" cy="208" r="128" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#07090f"/>
+  <rect x="1.5" y="1.5" width="509" height="509" rx="110" fill="none" stroke="#ffffff" stroke-opacity="0.09" stroke-width="3"/>
+  <!-- órbita -->
+  <g transform="rotate(-18 256 256)">
+    <ellipse cx="256" cy="256" rx="206" ry="74" fill="none" stroke="#7cc4ff" stroke-width="10" stroke-linecap="round" stroke-dasharray="760 534" stroke-dashoffset="120" opacity="0.95"/>
+    <ellipse cx="256" cy="256" rx="206" ry="74" fill="none" stroke="#9d7bff" stroke-width="10" stroke-linecap="round" stroke-dasharray="300 994" stroke-dashoffset="-700" opacity="0.9"/>
+  </g>
+  <!-- luna creciente geométrica -->
+  <circle cx="238" cy="256" r="150" fill="#eef4ff" mask="url(#crescent)"/>
+  <!-- satélite -->
+  <circle cx="438" cy="150" r="17" fill="#7cc4ff"/>
+  <circle cx="438" cy="150" r="30" fill="none" stroke="#7cc4ff" stroke-opacity="0.35" stroke-width="4"/>
+</svg>

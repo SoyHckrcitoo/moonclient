@@ -1,0 +1,40 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.soyhckrcitoo.moonclient.bedrock"
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.soyhckrcitoo.moonclient.bedrock"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "0.1.0"
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging {
+        resources {
+            excludes += ["/META-INF/{AL2.0,LGPL2.1}"]
+        }
+    }
+}
+
+// Sin dependencias externas a propósito: UI nativa, APK pequeña y rápida
+// en teléfonos modestos. MoonClient es gratis siempre.
+dependencies {
+}
+
+dependencies {
+    testImplementation "junit:junit:4.13.2"
+}

@@ -1,0 +1,159 @@
+{
+  "version": "0.1.0",
+  "platform": "bedrock-android",
+  "legal": "Sin inyección ni modificar el juego oficial. Overlay externo con permiso, packs .mcpack y skins.",
+  "modules": [
+    {
+      "id": "clock",
+      "name": "Reloj",
+      "category": "Overlay",
+      "state": "Implementado",
+      "note": "Hora real en el overlay flotante.",
+      "toggleable": true
+    },
+    {
+      "id": "stopwatch",
+      "name": "Cronómetro",
+      "category": "Overlay",
+      "state": "Implementado",
+      "note": "Toca el overlay para arrancar/parar; doble toque reinicia.",
+      "toggleable": true
+    },
+    {
+      "id": "cps",
+      "name": "Contador CPS táctil",
+      "category": "Overlay",
+      "state": "Implementado",
+      "note": "Cuenta tus toques en la zona del overlay, no clics del juego.",
+      "toggleable": true
+    },
+    {
+      "id": "texthud",
+      "name": "Texto HUD",
+      "category": "Overlay",
+      "state": "Implementado",
+      "note": "Tu texto fijo en el overlay (ej. MoontopiaSMP).",
+      "toggleable": true
+    },
+    {
+      "id": "battery",
+      "name": "Batería",
+      "category": "Overlay",
+      "state": "Implementado",
+      "note": "Nivel real de batería del teléfono.",
+      "toggleable": true
+    },
+    {
+      "id": "refreshrate",
+      "name": "Tasa de refresco",
+      "category": "Overlay",
+      "state": "Implementado",
+      "note": "Hz de tu pantalla. No son los FPS del juego y no se finge que lo sean.",
+      "toggleable": true
+    },
+    {
+      "id": "crosshair",
+      "name": "Crosshair overlay",
+      "category": "Overlay",
+      "state": "Implementado",
+      "note": "Mira dibujada encima, en el centro. Apaga la del juego en sus ajustes si se duplica.",
+      "toggleable": true
+    },
+    {
+      "id": "moonpack",
+      "name": "Pack MoonClient",
+      "category": "Packs",
+      "state": "Implementado",
+      "note": "Resource pack propio .mcpack con texturas y textos MoonClient.",
+      "toggleable": false
+    },
+    {
+      "id": "skins",
+      "name": "Skins y cosméticos",
+      "category": "Packs",
+      "state": "Implementado",
+      "note": "Generador de skins PNG; se equipa en el vestidor del juego.",
+      "toggleable": false
+    },
+    {
+      "id": "fps",
+      "name": "FPS del juego",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "Bedrock no expone sus FPS a apps externas y no inyectamos código.",
+      "toggleable": false
+    },
+    {
+      "id": "coords",
+      "name": "Coordenadas",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "La posición del mundo vive dentro del juego cerrado. Activa «Mostrar coordenadas» en los ajustes del mundo.",
+      "toggleable": false
+    },
+    {
+      "id": "armorhud",
+      "name": "Armor HUD",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "Leer tu inventario/armadura exigiría modificar el juego.",
+      "toggleable": false
+    },
+    {
+      "id": "potions",
+      "name": "Potion Effects HUD",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "Igual que Armor HUD: datos internos no accesibles legalmente.",
+      "toggleable": false
+    },
+    {
+      "id": "keystrokes",
+      "name": "Keystrokes",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "En móvil no hay WASD; el equivalente táctil es el contador CPS del overlay.",
+      "toggleable": false
+    },
+    {
+      "id": "togglesprint",
+      "name": "Toggle Sprint/Sneak",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "Cambiar el movimiento interno sería modificar el juego. Bedrock ya trae sprint con doble toque.",
+      "toggleable": false
+    },
+    {
+      "id": "freelook",
+      "name": "Freelook / Zoom",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "La cámara es interna del juego cerrado.",
+      "toggleable": false
+    },
+    {
+      "id": "waypoints",
+      "name": "Waypoints",
+      "category": "Java",
+      "state": "Pendiente",
+      "note": "Solo como lista de coordenadas guardadas por ti (v0.2), sin dibujar en el mundo.",
+      "toggleable": false
+    },
+    {
+      "id": "fullbright",
+      "name": "Fullbright / Time / Weather",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "Gamma y hora del mundo son internos. Un pack puede aclarar texturas concretas.",
+      "toggleable": false
+    },
+    {
+      "id": "autogg",
+      "name": "Auto GG / Auto Text",
+      "category": "Java",
+      "state": "No posible en Bedrock",
+      "note": "Escribir en el chat por ti exigiría automatizar el juego; no se hace.",
+      "toggleable": false
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "author": "SoyHckrcitoo",
+  "build": {
+    "appId": "com.soyhckrcitoo.moonclient",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "cosmetics/**/*",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "MoonClient-Setup-${version}.exe",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "deleteAppDataOnUninstall": false,
+      "oneClick": false,
+      "shortcutName": "MoonClient"
+    },
+    "portable": {
+      "artifactName": "MoonClient-${version}-portable.exe"
+    },
+    "productName": "MoonClient",
+    "publish": [
+      {
+        "owner": "SoyHckrcitoo",
+        "provider": "github",
+        "repo": "moonclient"
+      }
+    ],
+    "win": {
+      "artifactName": "MoonClient-${version}-${arch}.${ext}",
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    }
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16"
+  },
+  "description": "MoonClient — Your Minecraft. Your Universe. Cliente y launcher premium de Minecraft Java.",
+  "devDependencies": {
+    "electron": "33.2.1",
+    "electron-builder": "25.1.8"
+  },
+  "license": "MIT",
+  "main": "src/main/main.cjs",
+  "name": "moonclient",
+  "scripts": {
+    "build:win": "electron-builder --win nsis portable --x64",
+    "start": "electron .",
+    "test": "node --test tests/*.cjs"
+  },
+  "version": "0.1.0"
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.MoonClient" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#05070d</item>
+        <item name="android:statusBarColor">#05070d</item>
+        <item name="android:navigationBarColor">#05070d</item>
+        <item name="android:colorAccent">#7cc4ff</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

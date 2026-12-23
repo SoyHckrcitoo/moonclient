@@ -1,0 +1,2837 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-23T00:39:47.761Z",
+  "free": true,
+  "items": [
+    {
+      "id": "aura-estrellas",
+      "name": "Aura de Estrellas",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Estrellas lentas orbitando al jugador.",
+      "colors": [
+        "#7cc4ff",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:end_rod",
+        "shape": "orbit",
+        "count": 24,
+        "radius": 0.9,
+        "speed": 0.02
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiM3Y2M0ZmYiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-estrellas.png"
+    },
+    {
+      "id": "aura-energia-azul",
+      "name": "Aura de Energía Azul",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Anillo de energía azul pulsante.",
+      "colors": [
+        "#2e7bff",
+        "#9fd8ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:electric_spark",
+        "shape": "ring",
+        "count": 40,
+        "radius": 1,
+        "speed": 0.05,
+        "pulse": true
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOWZkOGZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiMyZTdiZmYiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-energia-azul.png"
+    },
+    {
+      "id": "aura-fuego",
+      "name": "Aura de Fuego Estilizado",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Llamas estilizadas subiendo en espiral.",
+      "colors": [
+        "#ff7a2e",
+        "#ffd23e"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:flame",
+        "shape": "spiral",
+        "count": 36,
+        "radius": 0.7,
+        "speed": 0.04
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZkMjNlIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiNmZjdhMmUiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-fuego.png"
+    },
+    {
+      "id": "aura-electricidad",
+      "name": "Aura Eléctrica",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Chispas eléctricas alrededor del cuerpo.",
+      "colors": [
+        "#ffe45e",
+        "#7cc4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:electric_spark",
+        "shape": "sphere",
+        "count": 30,
+        "radius": 1.1,
+        "speed": 0.09
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2NjNGZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiNmZmU0NWUiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-electricidad.png"
+    },
+    {
+      "id": "aura-cosmica",
+      "name": "Aura Cósmica",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Polvo cósmico morado en órbita lenta.",
+      "colors": [
+        "#9d7bff",
+        "#ff5dd2"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:portal",
+        "shape": "orbit",
+        "count": 48,
+        "radius": 1.2,
+        "speed": 0.015
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY1ZGQyIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiM5ZDdiZmYiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-cosmica.png"
+    },
+    {
+      "id": "aura-galaxia",
+      "name": "Aura Galaxia",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Mythic",
+      "rarityColor": "#ff5d8f",
+      "description": "Espiral galáctica con núcleo brillante.",
+      "colors": [
+        "#3b2e8f",
+        "#7cc4ff",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:end_rod",
+        "shape": "galaxy-spiral",
+        "count": 64,
+        "radius": 1.4,
+        "speed": 0.02,
+        "core": true
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjN2NjNGZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiMzYjJlOGYiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-galaxia.png"
+    },
+    {
+      "id": "aura-humo",
+      "name": "Aura de Humo",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Humo suave a ras de suelo.",
+      "colors": [
+        "#8a93a3",
+        "#4a505c"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:smoke",
+        "shape": "disc",
+        "count": 20,
+        "radius": 0.8,
+        "speed": 0.01
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNGE1MDVjIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiM4YTkzYTMiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-humo.png"
+    },
+    {
+      "id": "aura-neon",
+      "name": "Aura Neón",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Anillo neón morado muy visible de noche.",
+      "colors": [
+        "#c44dff",
+        "#ff4dd8"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:glow",
+        "shape": "ring",
+        "count": 44,
+        "radius": 1,
+        "speed": 0.03,
+        "glow": true
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY0ZGQ4IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiNjNDRkZmYiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-neon.png"
+    },
+    {
+      "id": "aura-luminosa",
+      "name": "Aura Luminosa",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Uncommon",
+      "rarityColor": "#5fd68a",
+      "description": "Destellos de luz cálida.",
+      "colors": [
+        "#ffe9a3",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:glow",
+        "shape": "sphere",
+        "count": 18,
+        "radius": 0.9,
+        "speed": 0.01
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiNmZmU5YTMiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-luminosa.png"
+    },
+    {
+      "id": "aura-particulas-luna",
+      "name": "Aura Lunar",
+      "category": "aura",
+      "slot": "aura",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Polvo lunar azul siguiendo un anillo inclinado.",
+      "colors": [
+        "#a8c8ff",
+        "#e8f2ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:snowflake",
+        "shape": "tilted-ring",
+        "count": 40,
+        "radius": 1.1,
+        "speed": 0.02
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThmMmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjUiIGZpbGw9IiNhOGM4ZmYiLz48L3N2Zz4=",
+      "textureFile": "textures/aura-particulas-luna.png"
+    },
+    {
+      "id": "capa-luna",
+      "name": "Capa Luna Creciente",
+      "category": "capa",
+      "slot": "cape",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Luna creciente bordada sobre azul noche.",
+      "colors": [
+        "#101a33",
+        "#e8f2ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "cape",
+        "texture": {
+          "width": 64,
+          "height": 32,
+          "pattern": "moon",
+          "seed": "capa-luna"
+        },
+        "animated": false,
+        "frames": 1,
+        "frameMs": 0
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMjIgOGgyMGw0IDQ0Yy05IDUtMTkgNS0yOCAweiIgZmlsbD0iIzEwMWEzMyIvPjxwYXRoIGQ9Ik0zOCAyMGE5IDkgMCAxIDAgNCAxMiAxMSAxMSAwIDAgMS00LTEyeiIgZmlsbD0iI2U4ZjJmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/capa-luna.png"
+    },
+    {
+      "id": "capa-galaxia",
+      "name": "Capa Galáctica Animada",
+      "category": "capa",
+      "slot": "cape",
+      "rarity": "Mythic",
+      "rarityColor": "#ff5d8f",
+      "description": "Estrellas animadas sobre una nebulosa.",
+      "colors": [
+        "#1b1040",
+        "#9d7bff",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "cape",
+        "texture": {
+          "width": 64,
+          "height": 32,
+          "pattern": "galaxy",
+          "seed": "capa-galaxia"
+        },
+        "animated": true,
+        "frames": 8,
+        "frameMs": 120
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMjIgOGgyMGw0IDQ0Yy05IDUtMTkgNS0yOCAweiIgZmlsbD0iIzFiMTA0MCIvPjxwYXRoIGQ9Ik0zOCAyMGE5IDkgMCAxIDAgNCAxMiAxMSAxMSAwIDAgMS00LTEyeiIgZmlsbD0iIzlkN2JmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/capa-galaxia.png"
+    },
+    {
+      "id": "capa-amanecer",
+      "name": "Capa Amanecer",
+      "category": "capa",
+      "slot": "cape",
+      "rarity": "Uncommon",
+      "rarityColor": "#5fd68a",
+      "description": "Degradado cálido de amanecer sobrio.",
+      "colors": [
+        "#2e1a3a",
+        "#ff9a5c"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "cape",
+        "texture": {
+          "width": 64,
+          "height": 32,
+          "pattern": "gradient",
+          "seed": "capa-amanecer"
+        },
+        "animated": false,
+        "frames": 1,
+        "frameMs": 0
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMjIgOGgyMGw0IDQ0Yy05IDUtMTkgNS0yOCAweiIgZmlsbD0iIzJlMWEzYSIvPjxwYXRoIGQ9Ik0zOCAyMGE5IDkgMCAxIDAgNCAxMiAxMSAxMSAwIDAgMS00LTEyeiIgZmlsbD0iI2ZmOWE1YyIvPjwvc3ZnPg==",
+      "textureFile": "textures/capa-amanecer.png"
+    },
+    {
+      "id": "capa-bosque",
+      "name": "Capa Bosque",
+      "category": "capa",
+      "slot": "cape",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Verde bosque con hojas pixeladas.",
+      "colors": [
+        "#14301c",
+        "#5fd68a"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "cape",
+        "texture": {
+          "width": 64,
+          "height": 32,
+          "pattern": "leaves",
+          "seed": "capa-bosque"
+        },
+        "animated": false,
+        "frames": 1,
+        "frameMs": 0
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMjIgOGgyMGw0IDQ0Yy05IDUtMTkgNS0yOCAweiIgZmlsbD0iIzE0MzAxYyIvPjxwYXRoIGQ9Ik0zOCAyMGE5IDkgMCAxIDAgNCAxMiAxMSAxMSAwIDAgMS00LTEyeiIgZmlsbD0iIzVmZDY4YSIvPjwvc3ZnPg==",
+      "textureFile": "textures/capa-bosque.png"
+    },
+    {
+      "id": "capa-circuito",
+      "name": "Capa Circuito",
+      "category": "capa",
+      "slot": "cape",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Pistas de circuito neón sobre negro.",
+      "colors": [
+        "#0a0f1a",
+        "#2ee6a8"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "cape",
+        "texture": {
+          "width": 64,
+          "height": 32,
+          "pattern": "circuit",
+          "seed": "capa-circuito"
+        },
+        "animated": false,
+        "frames": 1,
+        "frameMs": 0
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMjIgOGgyMGw0IDQ0Yy05IDUtMTkgNS0yOCAweiIgZmlsbD0iIzBhMGYxYSIvPjxwYXRoIGQ9Ik0zOCAyMGE5IDkgMCAxIDAgNCAxMiAxMSAxMSAwIDAgMS00LTEyeiIgZmlsbD0iIzJlZTZhOCIvPjwvc3ZnPg==",
+      "textureFile": "textures/capa-circuito.png"
+    },
+    {
+      "id": "capa-fundador",
+      "name": "Capa del Primer Eclipse",
+      "category": "capa",
+      "slot": "cape",
+      "rarity": "Exclusive",
+      "rarityColor": "#ffe45e",
+      "description": "Capa exclusiva de los primeros eventos de MoonClient.",
+      "colors": [
+        "#0b0b14",
+        "#ffe45e"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "event",
+        "label": "Gratis en eventos de la comunidad"
+      },
+      "definition": {
+        "kind": "cape",
+        "texture": {
+          "width": 64,
+          "height": 32,
+          "pattern": "eclipse",
+          "seed": "capa-fundador"
+        },
+        "animated": true,
+        "frames": 8,
+        "frameMs": 120
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMjIgOGgyMGw0IDQ0Yy05IDUtMTkgNS0yOCAweiIgZmlsbD0iIzBiMGIxNCIvPjxwYXRoIGQ9Ik0zOCAyMGE5IDkgMCAxIDAgNCAxMiAxMSAxMSAwIDAgMS00LTEyeiIgZmlsbD0iI2ZmZTQ1ZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/capa-fundador.png"
+    },
+    {
+      "id": "alas-dragon",
+      "name": "Alas de Dragón",
+      "category": "alas",
+      "slot": "wings",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Alas membranosas oscuras con borde morado.",
+      "colors": [
+        "#241533",
+        "#9d7bff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "back",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "alas-dragon"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -14,
+              0,
+              2
+            ],
+            "to": [
+              -2,
+              12,
+              3
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              2,
+              0,
+              2
+            ],
+            "to": [
+              14,
+              12,
+              3
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzAgMTRDMTggMTAgMTAgMTYgNyAyOGM4LTEgMTMgMiAxNiA4LTYgMC0xMCAzLTEyIDggOCAyIDE1LTIgMTktMTB6IiBmaWxsPSIjMjQxNTMzIi8+PHBhdGggZD0iTTM0IDE0YzEyLTQgMjAgMiAyMyAxNC04LTEtMTMgMi0xNiA4IDYgMCAxMCAzIDEyIDgtOCAyLTE1LTItMTktMTB6IiBmaWxsPSIjOWQ3YmZmIi8+PC9zdmc+",
+      "textureFile": "textures/alas-dragon.png"
+    },
+    {
+      "id": "alas-angel",
+      "name": "Alas de Luz",
+      "category": "alas",
+      "slot": "wings",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Alas blancas con plumas pixeladas.",
+      "colors": [
+        "#f4f7ff",
+        "#bcd4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "back",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "alas-angel"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -13,
+              0,
+              2
+            ],
+            "to": [
+              -2,
+              11,
+              3
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              2,
+              0,
+              2
+            ],
+            "to": [
+              13,
+              11,
+              3
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzAgMTRDMTggMTAgMTAgMTYgNyAyOGM4LTEgMTMgMiAxNiA4LTYgMC0xMCAzLTEyIDggOCAyIDE1LTIgMTktMTB6IiBmaWxsPSIjZjRmN2ZmIi8+PHBhdGggZD0iTTM0IDE0YzEyLTQgMjAgMiAyMyAxNC04LTEtMTMgMi0xNiA4IDYgMCAxMCAzIDEyIDgtOCAyLTE1LTItMTktMTB6IiBmaWxsPSIjYmNkNGZmIi8+PC9zdmc+",
+      "textureFile": "textures/alas-angel.png"
+    },
+    {
+      "id": "alas-mecanicas",
+      "name": "Alas Mecánicas",
+      "category": "alas",
+      "slot": "wings",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Alas articuladas de metal azulado.",
+      "colors": [
+        "#33404f",
+        "#7cc4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "back",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "alas-mecanicas"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -15,
+              2,
+              2
+            ],
+            "to": [
+              -2,
+              6,
+              4
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              2,
+              2,
+              2
+            ],
+            "to": [
+              15,
+              6,
+              4
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzAgMTRDMTggMTAgMTAgMTYgNyAyOGM4LTEgMTMgMiAxNiA4LTYgMC0xMCAzLTEyIDggOCAyIDE1LTIgMTktMTB6IiBmaWxsPSIjMzM0MDRmIi8+PHBhdGggZD0iTTM0IDE0YzEyLTQgMjAgMiAyMyAxNC04LTEtMTMgMi0xNiA4IDYgMCAxMCAzIDEyIDgtOCAyLTE1LTItMTktMTB6IiBmaWxsPSIjN2NjNGZmIi8+PC9zdmc+",
+      "textureFile": "textures/alas-mecanicas.png"
+    },
+    {
+      "id": "alas-mariposa",
+      "name": "Alas de Mariposa Nocturna",
+      "category": "alas",
+      "slot": "wings",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Alas moradas con lunares claros.",
+      "colors": [
+        "#4a2e7a",
+        "#d8c8ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "back",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "alas-mariposa"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -12,
+              -2,
+              2
+            ],
+            "to": [
+              -2,
+              10,
+              3
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              2,
+              -2,
+              2
+            ],
+            "to": [
+              12,
+              10,
+              3
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzAgMTRDMTggMTAgMTAgMTYgNyAyOGM4LTEgMTMgMiAxNiA4LTYgMC0xMCAzLTEyIDggOCAyIDE1LTIgMTktMTB6IiBmaWxsPSIjNGEyZTdhIi8+PHBhdGggZD0iTTM0IDE0YzEyLTQgMjAgMiAyMyAxNC04LTEtMTMgMi0xNiA4IDYgMCAxMCAzIDEyIDgtOCAyLTE1LTItMTktMTB6IiBmaWxsPSIjZDhjOGZmIi8+PC9zdmc+",
+      "textureFile": "textures/alas-mariposa.png"
+    },
+    {
+      "id": "sombrero-mago-lunar",
+      "name": "Sombrero de Mago Lunar",
+      "category": "sombrero",
+      "slot": "hat",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Sombrero puntiagudo con estrella.",
+      "colors": [
+        "#2a2e6e",
+        "#ffe45e"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "head",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "sombrero-mago"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -6,
+              8,
+              -6
+            ],
+            "to": [
+              6,
+              9,
+              6
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              -4,
+              9,
+              -4
+            ],
+            "to": [
+              4,
+              16,
+              4
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzIgNmwxMiAzMEgyMHoiIGZpbGw9IiMyYTJlNmUiLz48cmVjdCB4PSIxMiIgeT0iMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI3IiByeD0iMyIgZmlsbD0iIzJhMmU2ZSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjYiIHI9IjQiIGZpbGw9IiNmZmU0NWUiLz48L3N2Zz4=",
+      "textureFile": "textures/sombrero-mago-lunar.png"
+    },
+    {
+      "id": "sombrero-corona-hielo",
+      "name": "Corona de Hielo",
+      "category": "sombrero",
+      "slot": "hat",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Puntas de hielo translúcido.",
+      "colors": [
+        "#bfeaff",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "head",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "corona-hielo"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              8,
+              -5
+            ],
+            "to": [
+              5,
+              11,
+              5
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzIgNmwxMiAzMEgyMHoiIGZpbGw9IiNiZmVhZmYiLz48cmVjdCB4PSIxMiIgeT0iMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI3IiByeD0iMyIgZmlsbD0iI2JmZWFmZiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjYiIHI9IjQiIGZpbGw9IiNmZmZmZmYiLz48L3N2Zz4=",
+      "textureFile": "textures/sombrero-corona-hielo.png"
+    },
+    {
+      "id": "sombrero-gorra-moon",
+      "name": "Gorra Moon",
+      "category": "sombrero",
+      "slot": "hat",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Gorra oscura con luna bordada.",
+      "colors": [
+        "#14181f",
+        "#7cc4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "head",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "gorra-moon"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              8,
+              -5
+            ],
+            "to": [
+              5,
+              11,
+              5
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              -5,
+              8,
+              -9
+            ],
+            "to": [
+              5,
+              9,
+              -5
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzIgNmwxMiAzMEgyMHoiIGZpbGw9IiMxNDE4MWYiLz48cmVjdCB4PSIxMiIgeT0iMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI3IiByeD0iMyIgZmlsbD0iIzE0MTgxZiIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjYiIHI9IjQiIGZpbGw9IiM3Y2M0ZmYiLz48L3N2Zz4=",
+      "textureFile": "textures/sombrero-gorra-moon.png"
+    },
+    {
+      "id": "sombrero-aureola",
+      "name": "Aureola",
+      "category": "sombrero",
+      "slot": "hat",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Anillo dorado flotante sobre la cabeza.",
+      "colors": [
+        "#ffd23e",
+        "#fff3b0"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "head",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "aureola"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              13,
+              -5
+            ],
+            "to": [
+              5,
+              14,
+              5
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMzIgNmwxMiAzMEgyMHoiIGZpbGw9IiNmZmQyM2UiLz48cmVjdCB4PSIxMiIgeT0iMzgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI3IiByeD0iMyIgZmlsbD0iI2ZmZDIzZSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMjYiIHI9IjQiIGZpbGw9IiNmZmYzYjAiLz48L3N2Zz4=",
+      "textureFile": "textures/sombrero-aureola.png"
+    },
+    {
+      "id": "mascara-cyberpunk",
+      "name": "Máscara Cyberpunk",
+      "category": "mascara",
+      "slot": "mask",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Visor neón sobre fondo negro.",
+      "colors": [
+        "#0a0a12",
+        "#ff4dd8",
+        "#2ee6ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "head",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "mascara-cyber"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              4,
+              -6
+            ],
+            "to": [
+              5,
+              8,
+              -5
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTIgMjBjMTMtNiAyNy02IDQwIDAtMSAxNi05IDI2LTIwIDI2UzEzIDM2IDEyIDIweiIgZmlsbD0iIzBhMGExMiIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMzAiIHI9IjQiIGZpbGw9IiNmZjRkZDgiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjMwIiByPSI0IiBmaWxsPSIjZmY0ZGQ4Ii8+PC9zdmc+",
+      "textureFile": "textures/mascara-cyberpunk.png"
+    },
+    {
+      "id": "mascara-zorro",
+      "name": "Máscara de Zorro",
+      "category": "mascara",
+      "slot": "mask",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Máscara blanca y naranja estilo festival.",
+      "colors": [
+        "#ffffff",
+        "#ff7a2e"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "head",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "mascara-zorro"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              3,
+              -6
+            ],
+            "to": [
+              5,
+              8,
+              -5
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTIgMjBjMTMtNiAyNy02IDQwIDAtMSAxNi05IDI2LTIwIDI2UzEzIDM2IDEyIDIweiIgZmlsbD0iI2ZmZmZmZiIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMzAiIHI9IjQiIGZpbGw9IiNmZjdhMmUiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjMwIiByPSI0IiBmaWxsPSIjZmY3YTJlIi8+PC9zdmc+",
+      "textureFile": "textures/mascara-zorro.png"
+    },
+    {
+      "id": "mascara-calavera-lunar",
+      "name": "Máscara Calavera Lunar",
+      "category": "mascara",
+      "slot": "mask",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Calavera estilizada con luna en la frente.",
+      "colors": [
+        "#e8e4da",
+        "#101018"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "head",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "mascara-calavera"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              2,
+              -6
+            ],
+            "to": [
+              5,
+              8,
+              -5
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTIgMjBjMTMtNiAyNy02IDQwIDAtMSAxNi05IDI2LTIwIDI2UzEzIDM2IDEyIDIweiIgZmlsbD0iI2U4ZTRkYSIvPjxjaXJjbGUgY3g9IjI0IiBjeT0iMzAiIHI9IjQiIGZpbGw9IiMxMDEwMTgiLz48Y2lyY2xlIGN4PSI0MCIgY3k9IjMwIiByPSI0IiBmaWxsPSIjMTAxMDE4Ii8+PC9zdmc+",
+      "textureFile": "textures/mascara-calavera-lunar.png"
+    },
+    {
+      "id": "mochila-cohete",
+      "name": "Mochila Cohete",
+      "category": "mochila",
+      "slot": "backpack",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Mochila con dos propulsores decorativos.",
+      "colors": [
+        "#c23b2e",
+        "#e8e8e8"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "back",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "mochila-cohete"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              0,
+              3
+            ],
+            "to": [
+              5,
+              10,
+              7
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              -7,
+              2,
+              3
+            ],
+            "to": [
+              -5,
+              9,
+              6
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          },
+          {
+            "from": [
+              5,
+              2,
+              3
+            ],
+            "to": [
+              7,
+              9,
+              6
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cmVjdCB4PSIxOSIgeT0iMTQiIHdpZHRoPSIyNiIgaGVpZ2h0PSIzNiIgcng9IjciIGZpbGw9IiNjMjNiMmUiLz48cmVjdCB4PSIyNiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMyIgcng9IjMiIGZpbGw9IiNlOGU4ZTgiLz48cGF0aCBkPSJNMjYgMTRjMC02IDEyLTYgMTIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThlOGU4IiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=",
+      "textureFile": "textures/mochila-cohete.png"
+    },
+    {
+      "id": "mochila-explorador",
+      "name": "Mochila de Explorador",
+      "category": "mochila",
+      "slot": "backpack",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Mochila verde con bolsillos.",
+      "colors": [
+        "#3a5a34",
+        "#8a6a42"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "back",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "mochila-explorador"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -5,
+              0,
+              3
+            ],
+            "to": [
+              5,
+              10,
+              7
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cmVjdCB4PSIxOSIgeT0iMTQiIHdpZHRoPSIyNiIgaGVpZ2h0PSIzNiIgcng9IjciIGZpbGw9IiMzYTVhMzQiLz48cmVjdCB4PSIyNiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMyIgcng9IjMiIGZpbGw9IiM4YTZhNDIiLz48cGF0aCBkPSJNMjYgMTRjMC02IDEyLTYgMTIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjOGE2YTQyIiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=",
+      "textureFile": "textures/mochila-explorador.png"
+    },
+    {
+      "id": "mochila-cristal",
+      "name": "Mochila de Cristal Lunar",
+      "category": "mochila",
+      "slot": "backpack",
+      "rarity": "Mythic",
+      "rarityColor": "#ff5d8f",
+      "description": "Cristal morado flotante en una jaula ligera.",
+      "colors": [
+        "#9d7bff",
+        "#e8dcff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "back",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "mochila-cristal"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -3,
+              2,
+              4
+            ],
+            "to": [
+              3,
+              9,
+              7
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cmVjdCB4PSIxOSIgeT0iMTQiIHdpZHRoPSIyNiIgaGVpZ2h0PSIzNiIgcng9IjciIGZpbGw9IiM5ZDdiZmYiLz48cmVjdCB4PSIyNiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMyIgcng9IjMiIGZpbGw9IiNlOGRjZmYiLz48cGF0aCBkPSJNMjYgMTRjMC02IDEyLTYgMTIgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZThkY2ZmIiBzdHJva2Utd2lkdGg9IjQiLz48L3N2Zz4=",
+      "textureFile": "textures/mochila-cristal.png"
+    },
+    {
+      "id": "accesorio-orbe",
+      "name": "Orbe Flotante",
+      "category": "accesorio",
+      "slot": "accessory",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Esfera de energía orbitando el hombro.",
+      "colors": [
+        "#7cc4ff",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "shoulder-orbit",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "orbe"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -2,
+              -2,
+              -2
+            ],
+            "to": [
+              2,
+              2,
+              2
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ],
+        "orbit": {
+          "radius": 14,
+          "speed": 0.6
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMSIgZmlsbD0iIzdjYzRmZiIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjMyIiByeD0iMjQiIHJ5PSI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDMyIDMyKSIvPjwvc3ZnPg==",
+      "textureFile": "textures/accesorio-orbe.png"
+    },
+    {
+      "id": "accesorio-luna-mini",
+      "name": "Mini Luna Flotante",
+      "category": "accesorio",
+      "slot": "accessory",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Luna creciente miniatura flotante.",
+      "colors": [
+        "#e8f2ff",
+        "#a8c8ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "shoulder-orbit",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "mini-luna"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -3,
+              -3,
+              -1
+            ],
+            "to": [
+              3,
+              3,
+              1
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ],
+        "orbit": {
+          "radius": 15,
+          "speed": 0.4
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMSIgZmlsbD0iI2U4ZjJmZiIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjMyIiByeD0iMjQiIHJ5PSI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNhOGM4ZmYiIHN0cm9rZS13aWR0aD0iMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDMyIDMyKSIvPjwvc3ZnPg==",
+      "textureFile": "textures/accesorio-luna-mini.png"
+    },
+    {
+      "id": "accesorio-estrella",
+      "name": "Estrella Compañera",
+      "category": "accesorio",
+      "slot": "accessory",
+      "rarity": "Uncommon",
+      "rarityColor": "#5fd68a",
+      "description": "Estrella dorada que sigue al jugador.",
+      "colors": [
+        "#ffd23e",
+        "#fff3b0"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "model",
+        "attach": "shoulder-orbit",
+        "texture": {
+          "width": 64,
+          "height": 64,
+          "seed": "estrella"
+        },
+        "cuboids": [
+          {
+            "from": [
+              -2,
+              -2,
+              -1
+            ],
+            "to": [
+              2,
+              2,
+              1
+            ],
+            "uv": [
+              0,
+              0
+            ]
+          }
+        ],
+        "orbit": {
+          "radius": 13,
+          "speed": 0.8
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxMSIgZmlsbD0iI2ZmZDIzZSIvPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjMyIiByeD0iMjQiIHJ5PSI4IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmYzYjAiIHN0cm9rZS13aWR0aD0iMyIgdHJhbnNmb3JtPSJyb3RhdGUoLTE4IDMyIDMyKSIvPjwvc3ZnPg==",
+      "textureFile": "textures/accesorio-estrella.png"
+    },
+    {
+      "id": "mascota-robot",
+      "name": "Mascota Robot Flotante",
+      "category": "mascota",
+      "slot": "pet",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Robotito flotante con ojo luminoso.",
+      "colors": [
+        "#c8d2de",
+        "#2ee6ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "pet",
+        "model": {
+          "kind": "model",
+          "attach": "follow",
+          "texture": {
+            "width": 64,
+            "height": 64,
+            "seed": "mascota-robot"
+          },
+          "cuboids": [
+            {
+              "from": [
+                -4,
+                0,
+                -4
+              ],
+              "to": [
+                4,
+                7,
+                4
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "follow": {
+          "distance": 22,
+          "bobAmplitude": 2,
+          "bobSpeed": 1.4
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cmVjdCB4PSIxOCIgeT0iMjIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIyNCIgcng9IjciIGZpbGw9IiNjOGQyZGUiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjMzIiByPSIzLjUiIGZpbGw9IiMyZWU2ZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjMzIiByPSIzLjUiIGZpbGw9IiMyZWU2ZmYiLz48cGF0aCBkPSJNMzIgMjJWMTIiIHN0cm9rZT0iIzJlZTZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIxMCIgcj0iNCIgZmlsbD0iIzJlZTZmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/mascota-robot.png"
+    },
+    {
+      "id": "mascota-gato-lunar",
+      "name": "Gato Lunar",
+      "category": "mascota",
+      "slot": "pet",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Gatito oscuro con luna en la frente.",
+      "colors": [
+        "#23232e",
+        "#e8f2ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "pet",
+        "model": {
+          "kind": "model",
+          "attach": "follow",
+          "texture": {
+            "width": 64,
+            "height": 64,
+            "seed": "gato-lunar"
+          },
+          "cuboids": [
+            {
+              "from": [
+                -4,
+                0,
+                -6
+              ],
+              "to": [
+                4,
+                5,
+                6
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            },
+            {
+              "from": [
+                -3,
+                5,
+                -6
+              ],
+              "to": [
+                3,
+                9,
+                -2
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "follow": {
+          "distance": 20,
+          "bobAmplitude": 1,
+          "bobSpeed": 2
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cmVjdCB4PSIxOCIgeT0iMjIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIyNCIgcng9IjciIGZpbGw9IiMyMzIzMmUiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjMzIiByPSIzLjUiIGZpbGw9IiNlOGYyZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjMzIiByPSIzLjUiIGZpbGw9IiNlOGYyZmYiLz48cGF0aCBkPSJNMzIgMjJWMTIiIHN0cm9rZT0iI2U4ZjJmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIxMCIgcj0iNCIgZmlsbD0iI2U4ZjJmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/mascota-gato-lunar.png"
+    },
+    {
+      "id": "mascota-dragoncito",
+      "name": "Dragoncito",
+      "category": "mascota",
+      "slot": "pet",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Dragón pequeño que aletea a tu lado.",
+      "colors": [
+        "#3a2e6e",
+        "#9d7bff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "pet",
+        "model": {
+          "kind": "model",
+          "attach": "follow",
+          "texture": {
+            "width": 64,
+            "height": 64,
+            "seed": "dragoncito"
+          },
+          "cuboids": [
+            {
+              "from": [
+                -3,
+                0,
+                -7
+              ],
+              "to": [
+                3,
+                5,
+                7
+              ],
+              "uv": [
+                0,
+                0
+              ]
+            }
+          ]
+        },
+        "follow": {
+          "distance": 24,
+          "bobAmplitude": 3,
+          "bobSpeed": 2.6
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cmVjdCB4PSIxOCIgeT0iMjIiIHdpZHRoPSIyOCIgaGVpZ2h0PSIyNCIgcng9IjciIGZpbGw9IiMzYTJlNmUiLz48Y2lyY2xlIGN4PSIyNiIgY3k9IjMzIiByPSIzLjUiIGZpbGw9IiM5ZDdiZmYiLz48Y2lyY2xlIGN4PSIzOCIgY3k9IjMzIiByPSIzLjUiIGZpbGw9IiM5ZDdiZmYiLz48cGF0aCBkPSJNMzIgMjJWMTIiIHN0cm9rZT0iIzlkN2JmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PGNpcmNsZSBjeD0iMzIiIGN5PSIxMCIgcj0iNCIgZmlsbD0iIzlkN2JmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/mascota-dragoncito.png"
+    },
+    {
+      "id": "efecto-caminar-estrellas",
+      "name": "Estelas de Estrellas al Caminar",
+      "category": "efecto",
+      "slot": "effect_walk",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Estrellas bajo los pies al moverte.",
+      "colors": [
+        "#7cc4ff",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:end_rod",
+        "shape": "trail",
+        "count": 6,
+        "radius": 0.3,
+        "speed": 0.01,
+        "trigger": "walk"
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTQgNDZjMTAtMTYgMjQtMjQgMzYtMjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzdjYzRmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgOSIvPjxwYXRoIGQ9Ik00NiAxMGwyLjUgNkw1NSAxOGwtNi41IDJMNDYgMjZsLTIuNS02TDM3IDE4bDYuNS0yeiIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/efecto-caminar-estrellas.png"
+    },
+    {
+      "id": "efecto-saltar-nube",
+      "name": "Nube al Saltar",
+      "category": "efecto",
+      "slot": "effect_jump",
+      "rarity": "Uncommon",
+      "rarityColor": "#5fd68a",
+      "description": "Nubecita al despegar del suelo.",
+      "colors": [
+        "#ffffff",
+        "#cfe4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:cloud",
+        "shape": "burst",
+        "count": 14,
+        "radius": 0.5,
+        "speed": 0.03,
+        "trigger": "jump"
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTQgNDZjMTAtMTYgMjQtMjQgMzYtMjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgOSIvPjxwYXRoIGQ9Ik00NiAxMGwyLjUgNkw1NSAxOGwtNi41IDJMNDYgMjZsLTIuNS02TDM3IDE4bDYuNS0yeiIgZmlsbD0iI2NmZTRmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/efecto-saltar-nube.png"
+    },
+    {
+      "id": "efecto-aterrizar-anillo",
+      "name": "Anillo al Aterrizar",
+      "category": "efecto",
+      "slot": "effect_land",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Anillo de polvo lunar al caer.",
+      "colors": [
+        "#a8c8ff",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:poof",
+        "shape": "ring",
+        "count": 24,
+        "radius": 1.2,
+        "speed": 0.06,
+        "trigger": "land"
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTQgNDZjMTAtMTYgMjQtMjQgMzYtMjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2E4YzhmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgOSIvPjxwYXRoIGQ9Ik00NiAxMGwyLjUgNkw1NSAxOGwtNi41IDJMNDYgMjZsLTIuNS02TDM3IDE4bDYuNS0yeiIgZmlsbD0iI2ZmZmZmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/efecto-aterrizar-anillo.png"
+    },
+    {
+      "id": "efecto-victoria-confeti",
+      "name": "Confeti de Victoria",
+      "category": "efecto",
+      "slot": "effect_victory",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Confeti de colores al ganar (donde el servidor lo permita).",
+      "colors": [
+        "#ff5d8f",
+        "#ffd23e",
+        "#5fd68a"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:totem_of_undying",
+        "shape": "burst",
+        "count": 80,
+        "radius": 1.6,
+        "speed": 0.12,
+        "trigger": "victory"
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTQgNDZjMTAtMTYgMjQtMjQgMzYtMjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmNWQ4ZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgOSIvPjxwYXRoIGQ9Ik00NiAxMGwyLjUgNkw1NSAxOGwtNi41IDJMNDYgMjZsLTIuNS02TDM3IDE4bDYuNS0yeiIgZmlsbD0iI2ZmZDIzZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/efecto-victoria-confeti.png"
+    },
+    {
+      "id": "efecto-aparicion-portal",
+      "name": "Aparición Portal Lunar",
+      "category": "efecto",
+      "slot": "effect_spawn",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Espiral de portal al aparecer.",
+      "colors": [
+        "#9d7bff",
+        "#7cc4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:portal",
+        "shape": "spiral",
+        "count": 60,
+        "radius": 1,
+        "speed": 0.08,
+        "trigger": "spawn"
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTQgNDZjMTAtMTYgMjQtMjQgMzYtMjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzlkN2JmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgOSIvPjxwYXRoIGQ9Ik00NiAxMGwyLjUgNkw1NSAxOGwtNi41IDJMNDYgMjZsLTIuNS02TDM3IDE4bDYuNS0yeiIgZmlsbD0iIzdjYzRmZiIvPjwvc3ZnPg==",
+      "textureFile": "textures/efecto-aparicion-portal.png"
+    },
+    {
+      "id": "efecto-caminar-neon",
+      "name": "Estela Neón al Caminar",
+      "category": "efecto",
+      "slot": "effect_walk",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Estela neón morada al moverte.",
+      "colors": [
+        "#c44dff",
+        "#ff4dd8"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "particles",
+        "particle": "minecraft:glow",
+        "shape": "trail",
+        "count": 8,
+        "radius": 0.3,
+        "speed": 0.01,
+        "trigger": "walk",
+        "glow": true
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48cGF0aCBkPSJNMTQgNDZjMTAtMTYgMjQtMjQgMzYtMjYiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2M0NGRmZiIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjIgOSIvPjxwYXRoIGQ9Ik00NiAxMGwyLjUgNkw1NSAxOGwtNi41IDJMNDYgMjZsLTIuNS02TDM3IDE4bDYuNS0yeiIgZmlsbD0iI2ZmNGRkOCIvPjwvc3ZnPg==",
+      "textureFile": "textures/efecto-caminar-neon.png"
+    },
+    {
+      "id": "emote-saludo",
+      "name": "Saludo",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Levanta la mano y saluda.",
+      "colors": [
+        "#7cc4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 1600,
+        "loop": false,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {
+              "rightArm": [
+                0,
+                0,
+                0
+              ]
+            }
+          },
+          {
+            "t": 0.3,
+            "pose": {
+              "rightArm": [
+                -150,
+                0,
+                -20
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "pose": {
+              "rightArm": [
+                -150,
+                0,
+                20
+              ]
+            }
+          },
+          {
+            "t": 0.7,
+            "pose": {
+              "rightArm": [
+                -150,
+                0,
+                -20
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "pose": {
+              "rightArm": [
+                0,
+                0,
+                0
+              ]
+            }
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjN2NjNGZmIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjN2NjNGZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-saludo.png"
+    },
+    {
+      "id": "emote-baile-lunar",
+      "name": "Baile Lunar",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Baile en bucle con balanceo y brazos arriba.",
+      "colors": [
+        "#9d7bff",
+        "#7cc4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 2000,
+        "loop": true,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {
+              "body": [
+                0,
+                -18,
+                6
+              ],
+              "leftArm": [
+                -140,
+                0,
+                -30
+              ],
+              "rightArm": [
+                -40,
+                0,
+                30
+              ]
+            }
+          },
+          {
+            "t": 0.25,
+            "pose": {
+              "body": [
+                0,
+                0,
+                0
+              ],
+              "leftArm": [
+                -90,
+                0,
+                -60
+              ],
+              "rightArm": [
+                -90,
+                0,
+                60
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "pose": {
+              "body": [
+                0,
+                18,
+                -6
+              ],
+              "leftArm": [
+                -40,
+                0,
+                -30
+              ],
+              "rightArm": [
+                -140,
+                0,
+                30
+              ]
+            }
+          },
+          {
+            "t": 0.75,
+            "pose": {
+              "body": [
+                0,
+                0,
+                0
+              ],
+              "leftArm": [
+                -90,
+                0,
+                -60
+              ],
+              "rightArm": [
+                -90,
+                0,
+                60
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "pose": {
+              "body": [
+                0,
+                -18,
+                6
+              ],
+              "leftArm": [
+                -140,
+                0,
+                -30
+              ],
+              "rightArm": [
+                -40,
+                0,
+                30
+              ]
+            }
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjOWQ3YmZmIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjOWQ3YmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-baile-lunar.png"
+    },
+    {
+      "id": "emote-celebracion",
+      "name": "Celebración",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Uncommon",
+      "rarityColor": "#5fd68a",
+      "description": "Saltitos con los brazos en alto.",
+      "colors": [
+        "#ffd23e",
+        "#ff5d8f"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 1800,
+        "loop": true,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {
+              "leftArm": [
+                -170,
+                0,
+                -15
+              ],
+              "rightArm": [
+                -170,
+                0,
+                15
+              ],
+              "rootY": 0
+            }
+          },
+          {
+            "t": 0.25,
+            "pose": {
+              "leftArm": [
+                -150,
+                0,
+                -30
+              ],
+              "rightArm": [
+                -150,
+                0,
+                30
+              ],
+              "rootY": 6
+            }
+          },
+          {
+            "t": 0.5,
+            "pose": {
+              "leftArm": [
+                -170,
+                0,
+                -15
+              ],
+              "rightArm": [
+                -170,
+                0,
+                15
+              ],
+              "rootY": 0
+            }
+          },
+          {
+            "t": 0.75,
+            "pose": {
+              "leftArm": [
+                -150,
+                0,
+                -30
+              ],
+              "rightArm": [
+                -150,
+                0,
+                30
+              ],
+              "rootY": 6
+            }
+          },
+          {
+            "t": 1,
+            "pose": {
+              "leftArm": [
+                -170,
+                0,
+                -15
+              ],
+              "rightArm": [
+                -170,
+                0,
+                15
+              ],
+              "rootY": 0
+            }
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjZmZkMjNlIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjZmZkMjNlIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-celebracion.png"
+    },
+    {
+      "id": "emote-victoria",
+      "name": "Pose de Victoria",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Puño al cielo, pose de campeón.",
+      "colors": [
+        "#ffb84d",
+        "#ffffff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 2400,
+        "loop": false,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {}
+          },
+          {
+            "t": 0.25,
+            "pose": {
+              "rightArm": [
+                -180,
+                0,
+                0
+              ],
+              "head": [
+                -18,
+                0,
+                0
+              ],
+              "leftArm": [
+                20,
+                0,
+                -25
+              ]
+            }
+          },
+          {
+            "t": 0.8,
+            "pose": {
+              "rightArm": [
+                -180,
+                0,
+                0
+              ],
+              "head": [
+                -18,
+                0,
+                0
+              ],
+              "leftArm": [
+                20,
+                0,
+                -25
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "pose": {}
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjZmZiODRkIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjZmZiODRkIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-victoria.png"
+    },
+    {
+      "id": "emote-reverencia",
+      "name": "Reverencia",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Reverencia elegante de presentación.",
+      "colors": [
+        "#b8c0cc"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 2000,
+        "loop": false,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {}
+          },
+          {
+            "t": 0.4,
+            "pose": {
+              "body": [
+                42,
+                0,
+                0
+              ],
+              "leftArm": [
+                10,
+                0,
+                -55
+              ],
+              "rightArm": [
+                -60,
+                0,
+                15
+              ]
+            }
+          },
+          {
+            "t": 0.65,
+            "pose": {
+              "body": [
+                42,
+                0,
+                0
+              ],
+              "leftArm": [
+                10,
+                0,
+                -55
+              ],
+              "rightArm": [
+                -60,
+                0,
+                15
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "pose": {}
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjYjhjMGNjIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjYjhjMGNjIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-reverencia.png"
+    },
+    {
+      "id": "emote-giro",
+      "name": "Giro Completo",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Giro de 360 grados con brazos abiertos.",
+      "colors": [
+        "#2ee6ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 1200,
+        "loop": false,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {
+              "body": [
+                0,
+                0,
+                0
+              ],
+              "leftArm": [
+                0,
+                0,
+                -80
+              ],
+              "rightArm": [
+                0,
+                0,
+                80
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "pose": {
+              "body": [
+                0,
+                180,
+                0
+              ],
+              "leftArm": [
+                0,
+                0,
+                -80
+              ],
+              "rightArm": [
+                0,
+                0,
+                80
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "pose": {
+              "body": [
+                0,
+                360,
+                0
+              ],
+              "leftArm": [
+                0,
+                0,
+                -80
+              ],
+              "rightArm": [
+                0,
+                0,
+                80
+              ]
+            }
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjMmVlNmZmIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjMmVlNmZmIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-giro.png"
+    },
+    {
+      "id": "emote-pensativo",
+      "name": "Pensativo",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Mano en la barbilla, mirando al suelo.",
+      "colors": [
+        "#8a93a3"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 2600,
+        "loop": false,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {}
+          },
+          {
+            "t": 0.3,
+            "pose": {
+              "head": [
+                24,
+                12,
+                0
+              ],
+              "rightArm": [
+                -72,
+                -18,
+                12
+              ],
+              "leftArm": [
+                -18,
+                24,
+                -40
+              ]
+            }
+          },
+          {
+            "t": 0.8,
+            "pose": {
+              "head": [
+                24,
+                -8,
+                0
+              ],
+              "rightArm": [
+                -72,
+                -18,
+                12
+              ],
+              "leftArm": [
+                -18,
+                24,
+                -40
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "pose": {}
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjOGE5M2EzIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjOGE5M2EzIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-pensativo.png"
+    },
+    {
+      "id": "emote-ola",
+      "name": "La Ola",
+      "category": "emote",
+      "slot": "emote",
+      "rarity": "Uncommon",
+      "rarityColor": "#5fd68a",
+      "description": "Ola con ambos brazos, ideal en grupo.",
+      "colors": [
+        "#5fd68a",
+        "#7cc4ff"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "emote",
+        "durationMs": 1600,
+        "loop": true,
+        "keyframes": [
+          {
+            "t": 0,
+            "pose": {
+              "leftArm": [
+                -170,
+                0,
+                -10
+              ],
+              "rightArm": [
+                -60,
+                0,
+                40
+              ],
+              "body": [
+                0,
+                0,
+                -8
+              ]
+            }
+          },
+          {
+            "t": 0.5,
+            "pose": {
+              "leftArm": [
+                -60,
+                0,
+                -40
+              ],
+              "rightArm": [
+                -170,
+                0,
+                10
+              ],
+              "body": [
+                0,
+                0,
+                8
+              ]
+            }
+          },
+          {
+            "t": 1,
+            "pose": {
+              "leftArm": [
+                -170,
+                0,
+                -10
+              ],
+              "rightArm": [
+                -60,
+                0,
+                40
+              ],
+              "body": [
+                0,
+                0,
+                -8
+              ]
+            }
+          }
+        ]
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjE0IiByPSI3IiBmaWxsPSIjNWZkNjhhIi8+PHBhdGggZD0iTTMyIDIydjE4TTMyIDI3TDE4IDE2TTMyIDI3bDE0LTExTTMyIDQwbC0xMCAxNU0zMiA0MGwxMCAxNSIgc3Ryb2tlPSIjNWZkNjhhIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjwvc3ZnPg==",
+      "textureFile": "textures/emote-ola.png"
+    },
+    {
+      "id": "badge-community",
+      "name": "Community Member",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Common",
+      "rarityColor": "#b8c0cc",
+      "description": "Miembro de la comunidad MoonClient.",
+      "colors": [
+        "#7cc4ff",
+        "#101a33"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "circle",
+        "glyph": "M",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzEwMWEzMyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiM3Y2M0ZmYiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjN2NjNGZmIi8+PC9zdmc+",
+      "textureFile": "textures/badge-community.png"
+    },
+    {
+      "id": "badge-explorer",
+      "name": "Moon Explorer",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Uncommon",
+      "rarityColor": "#5fd68a",
+      "description": "Explorador de la luna: gratis al usar MoonClient.",
+      "colors": [
+        "#a8c8ff",
+        "#1b1040"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "free",
+        "label": "Gratis para todos"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "moon",
+        "glyph": "☾",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzFiMTA0MCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNhOGM4ZmYiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjYThjOGZmIi8+PC9zdmc+",
+      "textureFile": "textures/badge-explorer.png"
+    },
+    {
+      "id": "badge-early",
+      "name": "Early Supporter",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Rare",
+      "rarityColor": "#4db2ff",
+      "description": "Apoyó MoonClient en sus primeros eventos.",
+      "colors": [
+        "#5fd68a",
+        "#0e2a1a"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "event",
+        "label": "Gratis en eventos de la comunidad"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "star",
+        "glyph": "★",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzBlMmExYSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiM1ZmQ2OGEiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjNWZkNjhhIi8+PC9zdmc+",
+      "textureFile": "textures/badge-early.png"
+    },
+    {
+      "id": "badge-beta",
+      "name": "Beta Tester",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Probó versiones beta y reportó errores.",
+      "colors": [
+        "#9d7bff",
+        "#1b1040"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "contribution",
+        "label": "Gratis por contribuir al proyecto (lo asigna el equipo)"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "hexagon",
+        "glyph": "β",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzFiMTA0MCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiM5ZDdiZmYiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjOWQ3YmZmIi8+PC9zdmc+",
+      "textureFile": "textures/badge-beta.png"
+    },
+    {
+      "id": "badge-event-winner",
+      "name": "Event Winner",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Ganó un evento de la comunidad.",
+      "colors": [
+        "#ffb84d",
+        "#3a2408"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "event",
+        "label": "Gratis en eventos de la comunidad"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "trophy",
+        "glyph": "♛",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzNhMjQwOCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmI4NGQiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjZmZiODRkIi8+PC9zdmc+",
+      "textureFile": "textures/badge-event-winner.png"
+    },
+    {
+      "id": "badge-champion",
+      "name": "Champion",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Legendary",
+      "rarityColor": "#ffb84d",
+      "description": "Campeón de torneo comunitario.",
+      "colors": [
+        "#ff5d8f",
+        "#3a0e20"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "event",
+        "label": "Gratis en eventos de la comunidad"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "shield",
+        "glyph": "♜",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzNhMGUyMCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjVkOGYiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjZmY1ZDhmIi8+PC9zdmc+",
+      "textureFile": "textures/badge-champion.png"
+    },
+    {
+      "id": "badge-legend",
+      "name": "Legend",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Mythic",
+      "rarityColor": "#ff5d8f",
+      "description": "Leyenda de la comunidad por logros continuados.",
+      "colors": [
+        "#ff5dd2",
+        "#2a0e33"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "achievement",
+        "label": "Gratis al completar el logro indicado"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "diamond",
+        "glyph": "◆",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzJhMGUzMyIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZjVkZDIiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjZmY1ZGQyIi8+PC9zdmc+",
+      "textureFile": "textures/badge-legend.png"
+    },
+    {
+      "id": "badge-contributor",
+      "name": "Special Contributor",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Epic",
+      "rarityColor": "#9d7bff",
+      "description": "Contribución especial al proyecto.",
+      "colors": [
+        "#2ee6a8",
+        "#0a2a20"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "contribution",
+        "label": "Gratis por contribuir al proyecto (lo asigna el equipo)"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "hexagon",
+        "glyph": "✦",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzBhMmEyMCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZWU2YTgiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjMmVlNmE4Ii8+PC9zdmc+",
+      "textureFile": "textures/badge-contributor.png"
+    },
+    {
+      "id": "badge-developer",
+      "name": "Developer",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Exclusive",
+      "rarityColor": "#ffe45e",
+      "description": "Equipo de desarrollo de MoonClient.",
+      "colors": [
+        "#2ee6ff",
+        "#0a1a2a"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "contribution",
+        "label": "Gratis por contribuir al proyecto (lo asigna el equipo)"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "square",
+        "glyph": "</>",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzBhMWEyYSIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiMyZWU2ZmYiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjMmVlNmZmIi8+PC9zdmc+",
+      "textureFile": "textures/badge-developer.png"
+    },
+    {
+      "id": "badge-founder",
+      "name": "Founder",
+      "category": "badge",
+      "slot": "badge",
+      "rarity": "Exclusive",
+      "rarityColor": "#ffe45e",
+      "description": "Fundador de MoonClient.",
+      "colors": [
+        "#ffe45e",
+        "#2a2408"
+      ],
+      "free": true,
+      "unlock": {
+        "type": "contribution",
+        "label": "Gratis por contribuir al proyecto (lo asigna el equipo)"
+      },
+      "definition": {
+        "kind": "badge",
+        "shape": "moon",
+        "glyph": "☾",
+        "texture": {
+          "width": 64,
+          "height": 64
+        }
+      },
+      "source": "catalog",
+      "icon": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiMwZDExMTkiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0iIzJhMjQwOCIvPjxjaXJjbGUgY3g9IjMyIiBjeT0iMzIiIHI9IjIyIiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmU0NWUiIHN0cm9rZS13aWR0aD0iNCIvPjxwYXRoIGQ9Ik0zOSAyMmExMiAxMiAwIDEgMCA1IDE2IDE1IDE1IDAgMCAxLTUtMTZ6IiBmaWxsPSIjZmZlNDVlIi8+PC9zdmc+",
+      "textureFile": "textures/badge-founder.png"
+    }
+  ]
+}

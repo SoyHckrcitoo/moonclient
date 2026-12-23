@@ -1,0 +1,726 @@
+{
+ "version": 1,
+ "free": true,
+ "items": [
+  {
+   "id": "aura-estrellas",
+   "name": "Aura de Estrellas",
+   "category": "aura",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Estrellas lentas orbitando al jugador.",
+   "colors": [
+    "#7cc4ff",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "aura-energia-azul",
+   "name": "Aura de Energía Azul",
+   "category": "aura",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Anillo de energía azul pulsante.",
+   "colors": [
+    "#2e7bff",
+    "#9fd8ff"
+   ]
+  },
+  {
+   "id": "aura-fuego",
+   "name": "Aura de Fuego Estilizado",
+   "category": "aura",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Llamas estilizadas subiendo en espiral.",
+   "colors": [
+    "#ff7a2e",
+    "#ffd23e"
+   ]
+  },
+  {
+   "id": "aura-electricidad",
+   "name": "Aura Eléctrica",
+   "category": "aura",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Chispas eléctricas alrededor del cuerpo.",
+   "colors": [
+    "#ffe45e",
+    "#7cc4ff"
+   ]
+  },
+  {
+   "id": "aura-cosmica",
+   "name": "Aura Cósmica",
+   "category": "aura",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Polvo cósmico morado en órbita lenta.",
+   "colors": [
+    "#9d7bff",
+    "#ff5dd2"
+   ]
+  },
+  {
+   "id": "aura-galaxia",
+   "name": "Aura Galaxia",
+   "category": "aura",
+   "rarity": "Mythic",
+   "rarityColor": "#ff5d8f",
+   "description": "Espiral galáctica con núcleo brillante.",
+   "colors": [
+    "#3b2e8f",
+    "#7cc4ff",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "aura-humo",
+   "name": "Aura de Humo",
+   "category": "aura",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Humo suave a ras de suelo.",
+   "colors": [
+    "#8a93a3",
+    "#4a505c"
+   ]
+  },
+  {
+   "id": "aura-neon",
+   "name": "Aura Neón",
+   "category": "aura",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Anillo neón morado muy visible de noche.",
+   "colors": [
+    "#c44dff",
+    "#ff4dd8"
+   ]
+  },
+  {
+   "id": "aura-luminosa",
+   "name": "Aura Luminosa",
+   "category": "aura",
+   "rarity": "Uncommon",
+   "rarityColor": "#5fd68a",
+   "description": "Destellos de luz cálida.",
+   "colors": [
+    "#ffe9a3",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "aura-particulas-luna",
+   "name": "Aura Lunar",
+   "category": "aura",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Polvo lunar azul siguiendo un anillo inclinado.",
+   "colors": [
+    "#a8c8ff",
+    "#e8f2ff"
+   ]
+  },
+  {
+   "id": "capa-luna",
+   "name": "Capa Luna Creciente",
+   "category": "capa",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Luna creciente bordada sobre azul noche.",
+   "colors": [
+    "#101a33",
+    "#e8f2ff"
+   ]
+  },
+  {
+   "id": "capa-galaxia",
+   "name": "Capa Galáctica Animada",
+   "category": "capa",
+   "rarity": "Mythic",
+   "rarityColor": "#ff5d8f",
+   "description": "Estrellas animadas sobre una nebulosa.",
+   "colors": [
+    "#1b1040",
+    "#9d7bff",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "capa-amanecer",
+   "name": "Capa Amanecer",
+   "category": "capa",
+   "rarity": "Uncommon",
+   "rarityColor": "#5fd68a",
+   "description": "Degradado cálido de amanecer sobrio.",
+   "colors": [
+    "#2e1a3a",
+    "#ff9a5c"
+   ]
+  },
+  {
+   "id": "capa-bosque",
+   "name": "Capa Bosque",
+   "category": "capa",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Verde bosque con hojas pixeladas.",
+   "colors": [
+    "#14301c",
+    "#5fd68a"
+   ]
+  },
+  {
+   "id": "capa-circuito",
+   "name": "Capa Circuito",
+   "category": "capa",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Pistas de circuito neón sobre negro.",
+   "colors": [
+    "#0a0f1a",
+    "#2ee6a8"
+   ]
+  },
+  {
+   "id": "capa-fundador",
+   "name": "Capa del Primer Eclipse",
+   "category": "capa",
+   "rarity": "Exclusive",
+   "rarityColor": "#ffe45e",
+   "description": "Capa exclusiva de los primeros eventos de MoonClient.",
+   "colors": [
+    "#0b0b14",
+    "#ffe45e"
+   ]
+  },
+  {
+   "id": "alas-dragon",
+   "name": "Alas de Dragón",
+   "category": "alas",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Alas membranosas oscuras con borde morado.",
+   "colors": [
+    "#241533",
+    "#9d7bff"
+   ]
+  },
+  {
+   "id": "alas-angel",
+   "name": "Alas de Luz",
+   "category": "alas",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Alas blancas con plumas pixeladas.",
+   "colors": [
+    "#f4f7ff",
+    "#bcd4ff"
+   ]
+  },
+  {
+   "id": "alas-mecanicas",
+   "name": "Alas Mecánicas",
+   "category": "alas",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Alas articuladas de metal azulado.",
+   "colors": [
+    "#33404f",
+    "#7cc4ff"
+   ]
+  },
+  {
+   "id": "alas-mariposa",
+   "name": "Alas de Mariposa Nocturna",
+   "category": "alas",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Alas moradas con lunares claros.",
+   "colors": [
+    "#4a2e7a",
+    "#d8c8ff"
+   ]
+  },
+  {
+   "id": "sombrero-mago-lunar",
+   "name": "Sombrero de Mago Lunar",
+   "category": "sombrero",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Sombrero puntiagudo con estrella.",
+   "colors": [
+    "#2a2e6e",
+    "#ffe45e"
+   ]
+  },
+  {
+   "id": "sombrero-corona-hielo",
+   "name": "Corona de Hielo",
+   "category": "sombrero",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Puntas de hielo translúcido.",
+   "colors": [
+    "#bfeaff",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "sombrero-gorra-moon",
+   "name": "Gorra Moon",
+   "category": "sombrero",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Gorra oscura con luna bordada.",
+   "colors": [
+    "#14181f",
+    "#7cc4ff"
+   ]
+  },
+  {
+   "id": "sombrero-aureola",
+   "name": "Aureola",
+   "category": "sombrero",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Anillo dorado flotante sobre la cabeza.",
+   "colors": [
+    "#ffd23e",
+    "#fff3b0"
+   ]
+  },
+  {
+   "id": "mascara-cyberpunk",
+   "name": "Máscara Cyberpunk",
+   "category": "mascara",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Visor neón sobre fondo negro.",
+   "colors": [
+    "#0a0a12",
+    "#ff4dd8",
+    "#2ee6ff"
+   ]
+  },
+  {
+   "id": "mascara-zorro",
+   "name": "Máscara de Zorro",
+   "category": "mascara",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Máscara blanca y naranja estilo festival.",
+   "colors": [
+    "#ffffff",
+    "#ff7a2e"
+   ]
+  },
+  {
+   "id": "mascara-calavera-lunar",
+   "name": "Máscara Calavera Lunar",
+   "category": "mascara",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Calavera estilizada con luna en la frente.",
+   "colors": [
+    "#e8e4da",
+    "#101018"
+   ]
+  },
+  {
+   "id": "mochila-cohete",
+   "name": "Mochila Cohete",
+   "category": "mochila",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Mochila con dos propulsores decorativos.",
+   "colors": [
+    "#c23b2e",
+    "#e8e8e8"
+   ]
+  },
+  {
+   "id": "mochila-explorador",
+   "name": "Mochila de Explorador",
+   "category": "mochila",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Mochila verde con bolsillos.",
+   "colors": [
+    "#3a5a34",
+    "#8a6a42"
+   ]
+  },
+  {
+   "id": "mochila-cristal",
+   "name": "Mochila de Cristal Lunar",
+   "category": "mochila",
+   "rarity": "Mythic",
+   "rarityColor": "#ff5d8f",
+   "description": "Cristal morado flotante en una jaula ligera.",
+   "colors": [
+    "#9d7bff",
+    "#e8dcff"
+   ]
+  },
+  {
+   "id": "accesorio-orbe",
+   "name": "Orbe Flotante",
+   "category": "accesorio",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Esfera de energía orbitando el hombro.",
+   "colors": [
+    "#7cc4ff",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "accesorio-luna-mini",
+   "name": "Mini Luna Flotante",
+   "category": "accesorio",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Luna creciente miniatura flotante.",
+   "colors": [
+    "#e8f2ff",
+    "#a8c8ff"
+   ]
+  },
+  {
+   "id": "accesorio-estrella",
+   "name": "Estrella Compañera",
+   "category": "accesorio",
+   "rarity": "Uncommon",
+   "rarityColor": "#5fd68a",
+   "description": "Estrella dorada que sigue al jugador.",
+   "colors": [
+    "#ffd23e",
+    "#fff3b0"
+   ]
+  },
+  {
+   "id": "mascota-robot",
+   "name": "Mascota Robot Flotante",
+   "category": "mascota",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Robotito flotante con ojo luminoso.",
+   "colors": [
+    "#c8d2de",
+    "#2ee6ff"
+   ]
+  },
+  {
+   "id": "mascota-gato-lunar",
+   "name": "Gato Lunar",
+   "category": "mascota",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Gatito oscuro con luna en la frente.",
+   "colors": [
+    "#23232e",
+    "#e8f2ff"
+   ]
+  },
+  {
+   "id": "mascota-dragoncito",
+   "name": "Dragoncito",
+   "category": "mascota",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Dragón pequeño que aletea a tu lado.",
+   "colors": [
+    "#3a2e6e",
+    "#9d7bff"
+   ]
+  },
+  {
+   "id": "efecto-caminar-estrellas",
+   "name": "Estelas de Estrellas al Caminar",
+   "category": "efecto",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Estrellas bajo los pies al moverte.",
+   "colors": [
+    "#7cc4ff",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "efecto-saltar-nube",
+   "name": "Nube al Saltar",
+   "category": "efecto",
+   "rarity": "Uncommon",
+   "rarityColor": "#5fd68a",
+   "description": "Nubecita al despegar del suelo.",
+   "colors": [
+    "#ffffff",
+    "#cfe4ff"
+   ]
+  },
+  {
+   "id": "efecto-aterrizar-anillo",
+   "name": "Anillo al Aterrizar",
+   "category": "efecto",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Anillo de polvo lunar al caer.",
+   "colors": [
+    "#a8c8ff",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "efecto-victoria-confeti",
+   "name": "Confeti de Victoria",
+   "category": "efecto",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Confeti de colores al ganar (donde el servidor lo permita).",
+   "colors": [
+    "#ff5d8f",
+    "#ffd23e",
+    "#5fd68a"
+   ]
+  },
+  {
+   "id": "efecto-aparicion-portal",
+   "name": "Aparición Portal Lunar",
+   "category": "efecto",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Espiral de portal al aparecer.",
+   "colors": [
+    "#9d7bff",
+    "#7cc4ff"
+   ]
+  },
+  {
+   "id": "efecto-caminar-neon",
+   "name": "Estela Neón al Caminar",
+   "category": "efecto",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Estela neón morada al moverte.",
+   "colors": [
+    "#c44dff",
+    "#ff4dd8"
+   ]
+  },
+  {
+   "id": "emote-saludo",
+   "name": "Saludo",
+   "category": "emote",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Levanta la mano y saluda.",
+   "colors": [
+    "#7cc4ff"
+   ]
+  },
+  {
+   "id": "emote-baile-lunar",
+   "name": "Baile Lunar",
+   "category": "emote",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Baile en bucle con balanceo y brazos arriba.",
+   "colors": [
+    "#9d7bff",
+    "#7cc4ff"
+   ]
+  },
+  {
+   "id": "emote-celebracion",
+   "name": "Celebración",
+   "category": "emote",
+   "rarity": "Uncommon",
+   "rarityColor": "#5fd68a",
+   "description": "Saltitos con los brazos en alto.",
+   "colors": [
+    "#ffd23e",
+    "#ff5d8f"
+   ]
+  },
+  {
+   "id": "emote-victoria",
+   "name": "Pose de Victoria",
+   "category": "emote",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Puño al cielo, pose de campeón.",
+   "colors": [
+    "#ffb84d",
+    "#ffffff"
+   ]
+  },
+  {
+   "id": "emote-reverencia",
+   "name": "Reverencia",
+   "category": "emote",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Reverencia elegante de presentación.",
+   "colors": [
+    "#b8c0cc"
+   ]
+  },
+  {
+   "id": "emote-giro",
+   "name": "Giro Completo",
+   "category": "emote",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Giro de 360 grados con brazos abiertos.",
+   "colors": [
+    "#2ee6ff"
+   ]
+  },
+  {
+   "id": "emote-pensativo",
+   "name": "Pensativo",
+   "category": "emote",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Mano en la barbilla, mirando al suelo.",
+   "colors": [
+    "#8a93a3"
+   ]
+  },
+  {
+   "id": "emote-ola",
+   "name": "La Ola",
+   "category": "emote",
+   "rarity": "Uncommon",
+   "rarityColor": "#5fd68a",
+   "description": "Ola con ambos brazos, ideal en grupo.",
+   "colors": [
+    "#5fd68a",
+    "#7cc4ff"
+   ]
+  },
+  {
+   "id": "badge-community",
+   "name": "Community Member",
+   "category": "badge",
+   "rarity": "Common",
+   "rarityColor": "#b8c0cc",
+   "description": "Miembro de la comunidad MoonClient.",
+   "colors": [
+    "#7cc4ff",
+    "#101a33"
+   ]
+  },
+  {
+   "id": "badge-explorer",
+   "name": "Moon Explorer",
+   "category": "badge",
+   "rarity": "Uncommon",
+   "rarityColor": "#5fd68a",
+   "description": "Explorador de la luna: gratis al usar MoonClient.",
+   "colors": [
+    "#a8c8ff",
+    "#1b1040"
+   ]
+  },
+  {
+   "id": "badge-early",
+   "name": "Early Supporter",
+   "category": "badge",
+   "rarity": "Rare",
+   "rarityColor": "#4db2ff",
+   "description": "Apoyó MoonClient en sus primeros eventos.",
+   "colors": [
+    "#5fd68a",
+    "#0e2a1a"
+   ]
+  },
+  {
+   "id": "badge-beta",
+   "name": "Beta Tester",
+   "category": "badge",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Probó versiones beta y reportó errores.",
+   "colors": [
+    "#9d7bff",
+    "#1b1040"
+   ]
+  },
+  {
+   "id": "badge-event-winner",
+   "name": "Event Winner",
+   "category": "badge",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Ganó un evento de la comunidad.",
+   "colors": [
+    "#ffb84d",
+    "#3a2408"
+   ]
+  },
+  {
+   "id": "badge-champion",
+   "name": "Champion",
+   "category": "badge",
+   "rarity": "Legendary",
+   "rarityColor": "#ffb84d",
+   "description": "Campeón de torneo comunitario.",
+   "colors": [
+    "#ff5d8f",
+    "#3a0e20"
+   ]
+  },
+  {
+   "id": "badge-legend",
+   "name": "Legend",
+   "category": "badge",
+   "rarity": "Mythic",
+   "rarityColor": "#ff5d8f",
+   "description": "Leyenda de la comunidad por logros continuados.",
+   "colors": [
+    "#ff5dd2",
+    "#2a0e33"
+   ]
+  },
+  {
+   "id": "badge-contributor",
+   "name": "Special Contributor",
+   "category": "badge",
+   "rarity": "Epic",
+   "rarityColor": "#9d7bff",
+   "description": "Contribución especial al proyecto.",
+   "colors": [
+    "#2ee6a8",
+    "#0a2a20"
+   ]
+  },
+  {
+   "id": "badge-developer",
+   "name": "Developer",
+   "category": "badge",
+   "rarity": "Exclusive",
+   "rarityColor": "#ffe45e",
+   "description": "Equipo de desarrollo de MoonClient.",
+   "colors": [
+    "#2ee6ff",
+    "#0a1a2a"
+   ]
+  },
+  {
+   "id": "badge-founder",
+   "name": "Founder",
+   "category": "badge",
+   "rarity": "Exclusive",
+   "rarityColor": "#ffe45e",
+   "description": "Fundador de MoonClient.",
+   "colors": [
+    "#ffe45e",
+    "#2a2408"
+   ]
+  }
+ ]
+}
