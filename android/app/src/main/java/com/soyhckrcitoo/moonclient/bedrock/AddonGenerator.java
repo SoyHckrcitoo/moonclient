@@ -38,7 +38,7 @@ final class AddonGenerator {
         String hudText = sanitize(prefs.getString("hud_text", "MoonClient"));
 
         byte[] resource = resourcePack(prefs, hudText);
-        byte[] behavior = behaviorPack(ctx, config);
+        byte[] behavior = behaviorPack(ctx, config, cosmeticsJson(prefs));
 
         File out = new File(ShareProvider.shareDir(ctx), "MoonClient-Bedrock.mcaddon");
         try (ZipOutputStream zip = new ZipOutputStream(new FileOutputStream(out))) {
@@ -46,6 +46,22 @@ final class AddonGenerator {
             put(zip, "MoonClient-Behavior.mcpack", behavior);
         }
         return out;
+    }
+
+    /** Cosméticos equipados (uno por tipo) que entran en el pack. */
+    private static JSONObject cosmeticsJson(Prefs prefs) throws Exception {
+        JSONObject all = new JSONObject();
+        for (int t = 0; t < Cosmetics.TYPE_IDS.length; t++) {
+            int index = Cosmetics.equipped(prefs, t);
+            if (index < 0 || index >= Cosmetics.PER_TYPE) continue;
+            JSONObject c = new JSONObject();
+            c.put("name", Cosmetics.name(t, index));
+            c.put("particle", Cosmetics.particle(t, index));
+            c.put("sound", Cosmetics.sound(t, index));
+            c.put("line", Cosmetics.memeLine(index));
+            all.put(Cosmetics.TYPE_IDS[t], c);
+        }
+        return all;
     }
 
     private static String sanitize(String s) {
@@ -80,7 +96,7 @@ final class AddonGenerator {
         return bos.toByteArray();
     }
 
-    private static byte[] behaviorPack(Context ctx, JSONObject config) throws Exception {
+    private static byte[] behaviorPack(Context ctx, JSONObject config, JSONObject cosmetics) throws Exception {
         String script;
         try (InputStream in = ctx.getAssets().open("moon/main.js");
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -90,6 +106,7 @@ final class AddonGenerator {
             script = out.toString("UTF-8");
         }
         script = script.replace("__MOON_CONFIG__", config.toString());
+        script = script.replace("__MOON_COSMETICS__", cosmetics.toString());
 
         String manifest = "{\n"
                 + "  \"format_version\": 2,\n"
@@ -97,19 +114,19 @@ final class AddonGenerator {
                 + "    \"name\": \"pack.name\",\n"
                 + "    \"description\": \"pack.description\",\n"
                 + "    \"uuid\": \"" + BEH_HEADER + "\",\n"
-                + "    \"version\": [0, 2, 0],\n"
+                + "    \"version\": [0, 3, 0],\n"
                 + "    \"min_engine_version\": [1, 21, 0]\n"
                 + "  },\n"
                 + "  \"modules\": [\n"
                 + "    { \"type\": \"data\", \"uuid\": \"" + BEH_MODULE
-                + "\", \"version\": [0, 2, 0] },\n"
+                + "\", \"version\": [0, 3, 0] },\n"
                 + "    { \"type\": \"script\", \"language\": \"javascript\", \"uuid\": \""
-                + SCRIPT_MODULE + "\", \"version\": [0, 2, 0],"
+                + SCRIPT_MODULE + "\", \"version\": [0, 3, 0],"
                 + " \"entry\": \"scripts/main.js\" }\n"
                 + "  ],\n"
                 + "  \"dependencies\": [\n"
                 + "    { \"module_name\": \"@minecraft/server\", \"version\": \"1.14.0\" },\n"
-                + "    { \"uuid\": \"" + RES_HEADER + "\", \"version\": [0, 2, 0] }\n"
+                + "    { \"uuid\": \"" + RES_HEADER + "\", \"version\": [0, 3, 0] }\n"
                 + "  ],\n"
                 + "  \"metadata\": { \"authors\": [\"SoyHckrcitoo\"], \"license\": \"MIT\" }\n"
                 + "}\n";
@@ -139,12 +156,12 @@ final class AddonGenerator {
                 + "    \"name\": \"" + name + "\",\n"
                 + "    \"description\": \"" + description + "\",\n"
                 + "    \"uuid\": \"" + header + "\",\n"
-                + "    \"version\": [0, 2, 0],\n"
+                + "    \"version\": [0, 3, 0],\n"
                 + "    \"min_engine_version\": [1, 21, 0]\n"
                 + "  },\n"
                 + "  \"modules\": [\n"
                 + "    { \"type\": \"" + type + "\", \"uuid\": \"" + module
-                + "\", \"version\": [0, 2, 0] }\n"
+                + "\", \"version\": [0, 3, 0] }\n"
                 + "  ],\n"
                 + "  \"metadata\": { \"authors\": [\"SoyHckrcitoo\"], \"license\": \"MIT\" }\n"
                 + "}\n";

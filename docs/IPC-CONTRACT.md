@@ -27,7 +27,7 @@ Renderer sin Node: solo `window.moon.invoke(channel, payload)` y `window.moon.on
 - Errores en español claro, con el detalle técnico en Logs.
 - La UI nunca recibe tokens ni la clave de CurseForge.
 
-## Moon Cosmetics + Moon AI Studio (todo gratis, cero pagos)
+## Moon Cosmetics + buscador de skins NameMC (todo gratis, cero pagos)
 - `cosmetics:catalog` {category?,rarity?,query?} → items {id,name,category,rarity,description,icon(dataUri svg),colors,free:true,unlock}
 - `cosmetics:inventory` → {unlocked:[],equipped:{slot:itemId},favorites:[],presets:[],history:[]}
 - `cosmetics:equip` {itemId,options?} / `cosmetics:unequip` {slot} / `cosmetics:favorite` {itemId} / `cosmetics:presetSave` {name} / `cosmetics:presetApply` {id} / `cosmetics:presetDelete` {id}

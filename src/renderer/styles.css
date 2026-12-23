@@ -321,7 +321,7 @@ body.low-end .hero::before{display:none}
   .btn-play{padding:13px 20px;font-size:15px}
 }
 
-/* ---------- Moon Cosmetics + AI Studio (todo gratis) ---------- */
+/* ---------- Moon Cosmetics (todo gratis) ---------- */
 .cos-layout{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:18px;align-items:start}
 @media(max-width:1020px){.cos-layout{grid-template-columns:1fr}}
 .viewer-card{position:sticky;top:0;padding:14px}
@@ -373,3 +373,9 @@ body.low-end .hero::before{display:none}
 .ai-options .field{margin-bottom:10px}
 .moderation-box{border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.08);border-radius:var(--radius);
   padding:15px 17px;color:#fecaca;font-size:13.5px;margin-top:14px;white-space:pre-wrap}
+
+/* Buscador de skins NameMC */
+.skin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:14px}
+.skin-card{text-align:center}
+.skin-card img{height:170px;object-fit:contain;image-rendering:auto}
+.skin-card .cos-actions{justify-content:center;flex-wrap:wrap}

@@ -980,8 +980,25 @@ function renderProfile() {
         <p class="hint">Pulsa el botón, copia el código y pégalo en la página oficial de Microsoft. Vuelve aquí: la sesión se completa sola.</p>
         <div id="login-area" style="margin-top:16px">${loginHtml()}</div>
       </div>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>${icon('search')} Buscador de skins · NameMC</h3>
+      <p class="hint" style="margin:6px 0 13px">Busca por nombre de usuario o por término (ej. dragon) en las skins públicas de
+        <a href="#" id="skin-namemc-link">NameMC</a> y póntela directo en tu cuenta con el botón. Sin sesión activa puedes guardar el PNG.</p>
+      <div class="row">
+        <div class="search-box" style="flex:1">${icon('search')}
+          <input class="input" id="skin-query" placeholder="Usuario o término: SoyHckrcitoo, dragon, robot…" aria-label="Buscar skins en NameMC"></div>
+        <select class="input" id="skin-mode" aria-label="Modo de búsqueda" style="max-width:190px">
+          <option value="">Automático</option><option value="username">Por usuario</option><option value="term">Por término</option>
+        </select>
+        <button class="btn btn-primary" id="skin-search-btn">${icon('search')}Buscar</button>
+      </div>
+      <div id="skin-results"></div>
     </div>`;
   const go = $('#prof-go-settings');
+  const nmLink = $('#skin-namemc-link');
+  if (nmLink) nmLink.addEventListener('click', (e) => { e.preventDefault(); openExternal('https://namemc.com/minecraft-skins'); });
+  bindSkinSearch();
   if (go) go.addEventListener('click', () => goto('settings'));
   bindAccounts(); bindLogin();
 }
@@ -1069,6 +1086,65 @@ function bindLogin() {
     state.login = null; renderProfile();
   });
 }
+
+/* ---------- Buscador de skins NameMC ---------- */
+function bindSkinSearch() {
+  const btn = $('#skin-search-btn'), input = $('#skin-query');
+  if (!btn || !input) return;
+  const run = async () => {
+    const query = input.value.trim();
+    if (!query) { toast('Escribe un usuario o un término para buscar skins', 'err'); return; }
+    const box = $('#skin-results');
+    btn.disabled = true;
+    box.innerHTML = '<div class="loading-row"><span class="spinner"></span>Buscando skins en NameMC…</div>';
+    try {
+      const data = await invoke('skins:search', { query, mode: $('#skin-mode').value });
+      const results = (data && data.results) || [];
+      box.innerHTML = `
+        <p class="hint" style="margin-top:13px">${esc((data && data.note) || '')}
+          ${data && data.attributionUrl ? `<a href="#" data-skin-attr>Ver en NameMC</a>` : ''}</p>
+        ${results.length ? `<div class="skin-grid">${results.map((r, i) => `
+          <div class="card skin-card">
+            <img src="${esc(r.previewUrl)}" alt="Vista previa de ${esc(r.name)}" loading="lazy">
+            <div class="cos-name">${esc(r.name)}</div>
+            <div class="cos-meta" style="justify-content:center">
+              <span class="badge">${r.source === 'mojang' ? 'API de Mojang' : 'NameMC'}</span>
+              ${r.variant ? `<span class="badge">${esc(r.variant)}</span>` : ''}
+            </div>
+            <div class="cos-actions">
+              <button class="btn btn-primary btn-sm" data-skin-apply="${i}">${icon('check')}Ponérmela directo</button>
+              <button class="btn btn-ghost btn-sm" data-skin-save="${i}">${icon('download')}Guardar PNG</button>
+              <button class="btn btn-ghost btn-sm" data-skin-page="${i}">${icon('external')}NameMC</button>
+            </div>
+          </div>`).join('')}</div>`
+        : '<div class="empty"><strong>Sin resultados</strong>Prueba con otro usuario o término.</div>'}`;
+      const attr = box.querySelector('[data-skin-attr]');
+      if (attr) attr.addEventListener('click', (e) => { e.preventDefault(); openExternal(data.attributionUrl); });
+      box.querySelectorAll('[data-skin-apply]').forEach((b) => b.addEventListener('click', async () => {
+        const r = results[Number(b.dataset.skinApply)];
+        b.disabled = true; b.innerHTML = '<span class="spinner"></span>Aplicando…';
+        const done = await act(() => invoke('skins:apply', { textureUrl: r.textureUrl, variant: r.variant }),
+          'Skin aplicada a tu cuenta. Entra al juego y mírate');
+        if (done === undefined) { b.disabled = false; b.innerHTML = icon('check') + 'Ponérmela directo'; }
+        else b.innerHTML = icon('check') + 'Puesta';
+      }));
+      box.querySelectorAll('[data-skin-save]').forEach((b) => b.addEventListener('click', async () => {
+        const r = results[Number(b.dataset.skinSave)];
+        await act(() => invoke('skins:save', { textureUrl: r.textureUrl, name: r.name }),
+          'PNG guardado en tu carpeta de skins de MoonClient');
+      }));
+      box.querySelectorAll('[data-skin-page]').forEach((b) => b.addEventListener('click', () => {
+        openExternal(results[Number(b.dataset.skinPage)].pageUrl);
+      }));
+    } catch (e) {
+      box.innerHTML = `<div class="empty"><strong>No se pudo buscar</strong>${esc(e.message)}</div>`;
+    }
+    btn.disabled = false;
+  };
+  btn.addEventListener('click', run);
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') run(); });
+}
+
 async function reloadAccounts() {
   const list = await act(() => invoke('accounts:list'));
   if (Array.isArray(list)) state.accounts = list;

@@ -207,3 +207,6 @@ body[data-device="android"] .mock-cards{grid-template-columns:1fr}
 .app-nav button{background:none;border:0;color:var(--faint);font:inherit;font-size:.72rem;font-weight:650;padding:.85rem .1rem 1rem;cursor:pointer}
 .app-nav button.active{color:var(--blue)}
 @media (prefers-reduced-motion:reduce){.app-page{animation:none}.app-play{transition:none}}
+.demo-search{display:flex;gap:.5rem;margin:.6rem 0}
+.demo-search input{flex:1;min-width:0;background:rgba(0,0,0,.35);border:1px solid var(--border);border-radius:999px;color:var(--text);padding:.65rem 1rem;font:inherit}
+.demo-search button{background:#f4f7ff;color:#0a0f1c;border:0;border-radius:999px;padding:.65rem 1.1rem;font:inherit;font-weight:750;cursor:pointer}

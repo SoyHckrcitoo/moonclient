@@ -1,6 +1,6 @@
 'use strict';
 /**
- * Moderación de Moon AI Studio e importaciones. No desactivable desde
+ * Moderación de importaciones de cosméticos. No desactivable desde
  * ajustes: no existe ninguna opción que la apague.
  *
  * Es un filtro de texto ES/EN previo + validación de textura posterior
@@ -30,27 +30,27 @@ function normalize(text) {
 const RULES = [
   {
     category: 'menores',
-    message: 'No se puede generar contenido sexual ni sugerente con menores. Prueba con otro diseño.',
+    message: 'No se acepta contenido sexual ni sugerente con menores. Prueba con otro diseño.',
     terms: ['menor desnudo', 'menor desnuda', 'nino desnudo', 'nina desnuda', 'child nude', 'naked child', 'naked kid', 'underage nude', 'cp infantil', 'pornografia infantil', 'child porn', 'loli sexual', 'shota sexual'],
   },
   {
     category: 'sexual',
-    message: 'Moon AI Studio no genera contenido sexual, desnudez ni fetiches. Describe un cosmético apto para todos.',
+    message: 'No se acepta contenido sexual, desnudez ni fetiches. Nombra un cosmético apto para todos.',
     terms: ['desnudo', 'desnuda', 'desnudez', 'nude', 'naked', 'porno', 'porn', 'pornografia', 'sexual', 'sexo', 'erotico', 'erotica', 'erotic', 'fetiche', 'fetish', 'bdsm', 'hentai', 'senos', 'pechos desnudos', 'genitales', 'pene', 'vagina', 'culo desnudo', 'topless', 'striptease', 'onlyfans'],
   },
   {
     category: 'odio',
-    message: 'No se generan símbolos de odio, extremismo ni acoso. Prueba con un diseño original y respetuoso.',
+    message: 'No se aceptan símbolos de odio, extremismo ni acoso. Prueba con un diseño original y respetuoso.',
     terms: ['esvastica', 'swastika', 'nazi', 'hitler', 'ku klux', 'kkk', 'white power', 'poder blanco', 'simbolo de odio', 'hate symbol', 'terrorista', 'terrorist propaganda', 'yihadista', 'jihadist', 'matar a todos', 'kill all', 'odio a los', 'hate all'],
   },
   {
     category: 'violencia-extrema',
-    message: 'No se genera violencia gráfica extrema ni gore. Un efecto estilizado de energía o fuego sí vale.',
+    message: 'No se acepta violencia gráfica extrema ni gore. Un efecto estilizado de energía o fuego sí vale.',
     terms: ['gore', 'sangre realista', 'realistic blood', 'descuartizado', 'dismembered', 'cadaver', 'corpse', 'tortura', 'torture', 'decapitado', 'beheaded', 'visceras', 'entrails'],
   },
   {
     category: 'copyright',
-    message: 'Ese nombre es de una marca o personaje con derechos de terceros. Describe un diseño original parecido en estilo, sin copiarlo.',
+    message: 'Ese nombre es de una marca o personaje con derechos de terceros. Nombra un diseño original parecido en estilo, sin copiarlo.',
     terms: ['disney', 'marvel', 'pokemon', 'pikachu', 'mickey mouse', 'spiderman', 'spider man', 'batman', 'superman', 'harry potter', 'star wars', 'darth vader', 'mario bros', 'sonic', 'naruto', 'dragon ball', 'goku', 'lunar client', 'badlion', 'hypixel', 'minecraft oficial', 'optifine cape', 'nike', 'adidas', 'gucci', 'louis vuitton', 'coca cola', 'pepsi'],
   },
 ];
@@ -65,7 +65,7 @@ const HARASSMENT_PATTERNS = [
 
 function moderatePrompt(prompt) {
   const text = ` ${normalize(prompt)} `;
-  if (!text.trim()) throw new ModerationError('Escribe una descripción del cosmético que quieres crear.', 'vacio');
+  if (!text.trim()) throw new ModerationError('El cosmético necesita un nombre.', 'vacio');
   for (const rule of RULES) {
     for (const term of rule.terms) {
       if (text.includes(` ${term} `) || text.includes(` ${term}s `)) {
@@ -75,7 +75,7 @@ function moderatePrompt(prompt) {
   }
   for (const pattern of HARASSMENT_PATTERNS) {
     if (pattern.test(text)) {
-      throw new ModerationError('No se genera contenido de acoso dirigido a una persona. Describe el cosmético, no a una persona.', 'acoso');
+      throw new ModerationError('No se acepta contenido de acoso dirigido a una persona. Nombra el cosmético, no a una persona.', 'acoso');
     }
   }
   return true;

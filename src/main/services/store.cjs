@@ -41,7 +41,7 @@ const DEFAULT_SETTINGS = {
   language: 'es', theme: 'dark', accent: 'lunar', lowEnd: false, animations: true,
   ramMb: 4096, jvmArgs: '', gameDir: '', javaPath: '',
   resolution: { w: 1280, h: 720, fullscreen: false },
-  autoUpdate: true, msClientId: '', curseforgeApiKey: '', aiProvider: '', aiApiKey: '',
+  autoUpdate: true, msClientId: '', curseforgeApiKey: '',
   perfMode: 'balanced', closeOnLaunch: false, activeInstanceId: '',
 };
 function sanitizeSettingsPatch(patch, current) {
@@ -83,7 +83,7 @@ class Store {
   _loadSettings() {
     const raw = readJson(this.settingsFile, {});
     const settings = sanitizeSettingsPatch(raw, { ...DEFAULT_SETTINGS });
-    for (const key of ['curseforgeApiKey', 'aiApiKey']) {
+    for (const key of ['curseforgeApiKey']) {
       if (settings[key].startsWith('enc:') && this.cipher) {
         try { settings[key] = this.cipher.decrypt(settings[key].slice(4)); }
         catch { settings[key] = ''; }
@@ -92,22 +92,22 @@ class Store {
     return settings;
   }
   getSettings() {
-    const { curseforgeApiKey, aiApiKey, ...rest } = this.settings;
-    return { ...rest, curseforgeApiKeySet: Boolean(curseforgeApiKey), aiApiKeySet: Boolean(aiApiKey) };
+    const { curseforgeApiKey, ...rest } = this.settings;
+    return { ...rest, curseforgeApiKeySet: Boolean(curseforgeApiKey) };
   }
   /** Solo para uso interno (library). Nunca mandar al renderer. */
   getSettingsInternal() { return this.settings; }
   setSettings(patch) {
-    // Claves set-only (CurseForge / IA): cadena vacía = no tocar; null = borrar. Nunca al renderer.
+    // Clave set-only (CurseForge): cadena vacía = no tocar; null = borrar. Nunca al renderer.
     const p = { ...(patch || {}) };
-    for (const key of ['curseforgeApiKey', 'aiApiKey']) {
+    for (const key of ['curseforgeApiKey']) {
       if (p[key] === '') delete p[key];
       if (p[key] === null) p[key] = '';
     }
     this.settings = sanitizeSettingsPatch(p, this.settings);
     const toSave = { ...this.settings };
     if (this.cipher) {
-      for (const key of ['curseforgeApiKey', 'aiApiKey']) {
+      for (const key of ['curseforgeApiKey']) {
         if (toSave[key]) { try { toSave[key] = `enc:${this.cipher.encrypt(toSave[key])}`; } catch { /* se guarda tal cual */ } }
       }
     }

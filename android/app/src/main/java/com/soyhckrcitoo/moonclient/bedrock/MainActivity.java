@@ -19,17 +19,13 @@ import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
-
-import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * MoonClient Bedrock v0.2: módulos integrados como en Java, por las vías
+ * MoonClient Bedrock v0.3: módulos integrados como en Java, por las vías
  * oficiales del juego (behavior pack con Script API + resource pack con
  * JSON UI). Sin ventana externa y sin inyección. Exige el Minecraft
  * Bedrock oficial de Google Play; no lo incluye ni lo modifica. Gratis.
@@ -41,8 +37,6 @@ public class MainActivity extends Activity {
     private LinearLayout actionBar;
     private ScrollView scroll;
     private String section = "inicio";
-    private Bitmap currentSkin;
-    private String currentSkinPrompt = "";
     private static final int REQ_IMPORT = 41;
 
     private static final String[][] NAV = {
@@ -80,7 +74,7 @@ public class MainActivity extends Activity {
                 13, Ui.MUTED, false));
         header.addView(titles, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        header.addView(Ui.chip(this, "v0.2", Ui.ACCENT));
+        header.addView(Ui.chip(this, "v0.3", Ui.ACCENT));
         root.addView(header);
 
         scroll = new ScrollView(this);
@@ -428,123 +422,256 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ---------- Cosméticos ----------
+    // ---------- Cosméticos + buscador de skins NameMC ----------
+    private int cosType = 0;
+    private String cosQuery = "";
+    private int cosShown = 30;
+    private final java.util.concurrent.ExecutorService net =
+            java.util.concurrent.Executors.newSingleThreadExecutor();
+
     private void showCosmetics() {
         content.addView(Ui.title(this, "Cosméticos"));
         content.addView(Ui.spacer(this, 6));
         content.addView(Ui.text(this,
-                "Todo gratis. Genera tu skin aquí y equípala en el vestidor del "
-                + "juego (Perfil → Editar personaje → skins clásicas → importar).",
-                15, Ui.MUTED, false));
+                "35.000 cosméticos gratis: 2.500 de cada tipo, con memes y "
+                + "animaciones de muerte y de kill. Equipa uno por tipo y "
+                + "genera el pack: se ven dentro del juego en mundos con el "
+                + "pack activado.", 15, Ui.MUTED, false));
         content.addView(Ui.spacer(this, 14));
+        showSkinSearch();
+        showCatalog();
+        setPrimaryAction("Generar e instalar pack", v -> installAddon());
+    }
 
-        LinearLayout gen = Ui.card(this);
-        gen.addView(Ui.text(this, "Generador de skins", 18, Ui.TEXT, true));
-        gen.addView(Ui.text(this,
-                "Describe tu skin y se genera en tu teléfono, sin nube. "
-                + "Ej.: «galaxia morada con cuernos», «dragón rojo», «cyberpunk neón».",
+    private void showSkinSearch() {
+        LinearLayout card = Ui.card(this);
+        card.addView(Ui.text(this, "Buscador de skins NameMC", 18, Ui.TEXT, true));
+        card.addView(Ui.text(this,
+                "Busca por usuario o término en NameMC y ponte la skin "
+                + "directo: MoonClient la descarga y se la pasa a Minecraft "
+                + "para equiparla como skin clásica en el vestidor (Bedrock "
+                + "no deja equiparla sin pasar por el juego).",
                 14, Ui.MUTED, false));
-        EditText prompt = Ui.field(this, "Describe tu skin…", currentSkinPrompt);
-        gen.addView(prompt);
-        final ImageView preview = new ImageView(this);
-        preview.setAdjustViewBounds(true);
-        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
-                Ui.dp(this, 150), Ui.dp(this, 300));
-        plp.gravity = Gravity.CENTER_HORIZONTAL;
-        plp.topMargin = Ui.dp(this, 14);
-        preview.setLayoutParams(plp);
-        if (currentSkin != null) preview.setImageBitmap(SkinGenerator.preview(currentSkin));
-        gen.addView(preview);
-        Button make = Ui.button(this, "Generar skin", true);
-        make.setOnClickListener(v -> {
-            String p = prompt.getText().toString();
-            String blocked = Moderation.check(p);
-            if (blocked != null) { toast(blocked); return; }
-            currentSkinPrompt = p;
-            currentSkin = SkinGenerator.generate(p);
-            preview.setImageBitmap(SkinGenerator.preview(currentSkin));
+        EditText query = Ui.field(this, "Usuario o término, ej. SoyHckrcitoo",
+                prefs.getString("skin_query", ""));
+        card.addView(query);
+        LinearLayout results = Ui.column(this);
+        Button search = Ui.button(this, "Buscar en NameMC", true);
+        search.setOnClickListener(v -> {
+            String q = query.getText().toString().trim();
+            prefs.setString("skin_query", q);
+            results.removeAllViews();
+            results.addView(Ui.text(this, "Buscando en NameMC…",
+                    14, Ui.MUTED, false));
+            net.execute(() -> {
+                NameMc.SearchOutcome outcome = NameMc.search(this, q);
+                runOnUiThread(() -> renderSkinResults(results, outcome, q));
+            });
         });
-        gen.addView(make);
-        Button share = Ui.button(this, "Guardar y compartir skin PNG", false);
-        share.setOnClickListener(v -> shareSkin());
-        gen.addView(share);
-        content.addView(gen);
+        card.addView(search);
+        card.addView(results);
+        content.addView(card);
+    }
 
-        content.addView(Ui.sectionLabel(this, "Catálogo Moon Cosmetics"));
-        content.addView(Ui.text(this,
-                "Mismos nombres y rarezas que en MoonClient Java. En Bedrock se "
-                + "materializan como skins y packs.", 13, Ui.MUTED, false));
-        content.addView(Ui.spacer(this, 10));
-        try {
-            JSONArray items = new JSONObject(readAsset("cosmetics.json"))
-                    .getJSONArray("items");
-            for (int i = 0; i < items.length(); i++) {
-                JSONObject o = items.getJSONObject(i);
-                LinearLayout card = Ui.card(this);
-                card.addView(Ui.text(this, o.optString("name"), 16, Ui.TEXT, true));
-                card.addView(Ui.text(this, o.optString("description"),
-                        13, Ui.MUTED, false));
-                LinearLayout row = Ui.row(this);
-                row.addView(Ui.chip(this, o.optString("rarity"),
-                        parseColor(o.optString("rarityColor", "#7cc4ff"))));
-                row.addView(Ui.chip(this, o.optString("category"), Ui.MUTED));
-                row.addView(Ui.chip(this, "Gratis", Ui.GOOD));
-                card.addView(row);
-                final String name = o.optString("name");
-                Button skinBtn = Ui.button(this, "Crear skin inspirada en esto", false);
-                skinBtn.setOnClickListener(v -> {
-                    currentSkinPrompt = name;
-                    currentSkin = SkinGenerator.generate(name);
-                    show("cosmeticos");
-                    toast("Skin generada arriba. Guárdala y equípala en el vestidor.");
+    private void renderSkinResults(LinearLayout results,
+                                   NameMc.SearchOutcome outcome, String q) {
+        results.removeAllViews();
+        if (outcome.results.isEmpty()) {
+            results.addView(Ui.text(this,
+                    (outcome.error == null ? "Sin resultados." : outcome.error)
+                    + " Puedes buscarla en namemc.com y volver a intentarlo.",
+                    14, Ui.WARN, false));
+            Button open = Ui.button(this, "Abrir NameMC en el navegador", false);
+            open.setOnClickListener(v -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                            "https://namemc.com/search?q="
+                            + java.net.URLEncoder.encode(q, "UTF-8"))));
+                } catch (Exception e) {
+                    toast("No se pudo abrir el navegador.");
+                }
+            });
+            results.addView(open);
+            return;
+        }
+        if (outcome.usedFallback) {
+            results.addView(Ui.chip(this,
+                    "NameMC no respondió: resultado vía Mojang (fallback)",
+                    Ui.WARN));
+        }
+        for (NameMc.SkinResult r : outcome.results) {
+            LinearLayout rowCard = Ui.card(this);
+            LinearLayout row = Ui.row(this);
+            ImageView preview = new ImageView(this);
+            int ps = Ui.dp(this, 64);
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                    ps, Ui.dp(this, 86));
+            plp.rightMargin = Ui.dp(this, 12);
+            preview.setLayoutParams(plp);
+            preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            row.addView(preview);
+            net.execute(() -> {
+                Bitmap bmp = NameMc.preview(this, r);
+                if (bmp != null) runOnUiThread(() -> preview.setImageBitmap(bmp));
+            });
+            LinearLayout texts = Ui.column(this);
+            texts.addView(Ui.text(this, r.title, 15, Ui.TEXT, true));
+            texts.addView(Ui.chip(this, r.source, Ui.ACCENT));
+            row.addView(texts, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            rowCard.addView(row);
+            Button put = Ui.button(this, "Ponérmela directo", true);
+            put.setOnClickListener(v -> putSkinOn(r));
+            rowCard.addView(put);
+            results.addView(rowCard);
+        }
+    }
+
+    private void putSkinOn(NameMc.SkinResult r) {
+        if (!MinecraftCheck.status(this).installed) {
+            toast("Instala primero Minecraft Bedrock oficial desde Google Play.");
+            MinecraftCheck.openPlayStore(this);
+            return;
+        }
+        toast("Descargando skin…");
+        net.execute(() -> {
+            try {
+                File png = NameMc.downloadSkin(this, r);
+                File out = new File(ShareProvider.shareDir(this),
+                        "moonclient-skin.png");
+                try (InputStream in = new java.io.FileInputStream(png);
+                     OutputStream os = new FileOutputStream(out)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                }
+                runOnUiThread(() -> {
+                    shareToMinecraft(out);
+                    toast("Skin enviada a Minecraft: equípala en Perfil → "
+                            + "Editar personaje → skins clásicas.");
                 });
-                card.addView(skinBtn);
-                content.addView(card);
+            } catch (Exception e) {
+                runOnUiThread(() -> toast("No se pudo descargar la skin: "
+                        + e.getMessage()));
             }
-        } catch (Exception e) {
-            content.addView(Ui.text(this, "No se pudo leer el catálogo: "
-                    + e.getMessage(), 14, Ui.WARN, false));
-        }
-        setPrimaryAction("Generar skin", v -> {
-            String p = prompt.getText().toString();
-            String blocked = Moderation.check(p);
-            if (blocked != null) { toast(blocked); return; }
-            currentSkinPrompt = p;
-            currentSkin = SkinGenerator.generate(p);
-            preview.setImageBitmap(SkinGenerator.preview(currentSkin));
-            scroll.scrollTo(0, 0);
         });
     }
 
-    private void shareSkin() {
-        if (currentSkin == null) { toast("Genera primero una skin."); return; }
-        try {
-            File out = new File(ShareProvider.shareDir(this), "moonclient-skin.png");
-            try (OutputStream os = new FileOutputStream(out)) {
-                currentSkin.compress(Bitmap.CompressFormat.PNG, 100, os);
-            }
-            Intent i = new Intent(Intent.ACTION_SEND);
-            i.setType("image/png");
-            i.putExtra(Intent.EXTRA_STREAM, ShareProvider.uriFor(out.getName()));
-            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(Intent.createChooser(i, "Guardar/compartir skin"));
-            toast("Skin guardada. Impórtala en el vestidor de Minecraft.");
-        } catch (Exception e) {
-            toast("No se pudo guardar: " + e.getMessage());
+    private void showCatalog() {
+        content.addView(Ui.sectionLabel(this, "Catálogo · 2.500 por tipo"));
+        // Selector de tipo con scroll horizontal.
+        android.widget.HorizontalScrollView hsv =
+                new android.widget.HorizontalScrollView(this);
+        hsv.setHorizontalScrollBarEnabled(false);
+        LinearLayout chips = Ui.row(this);
+        for (int t = 0; t < Cosmetics.TYPE_IDS.length; t++) {
+            final int type = t;
+            Button chip = Ui.button(this, Cosmetics.TYPE_NAMES[t], t == cosType);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = Ui.dp(this, 8);
+            lp.topMargin = 0;
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(v -> {
+                cosType = type;
+                cosShown = 30;
+                show("cosmeticos");
+            });
+            chips.addView(chip);
         }
-    }
+        hsv.addView(chips);
+        content.addView(hsv);
+        content.addView(Ui.spacer(this, 10));
 
-    private int parseColor(String hex) {
-        try { return Color.parseColor(hex); } catch (Exception e) { return Ui.ACCENT; }
-    }
+        int equipped = Cosmetics.equipped(prefs, cosType);
+        content.addView(Ui.text(this,
+                Cosmetics.TYPE_NAMES[cosType] + " · 2.500 · "
+                + Cosmetics.TYPE_HOW[cosType]
+                + (equipped >= 0
+                        ? "\nEquipado: " + Cosmetics.name(cosType, equipped)
+                        : "\nSin equipar en este tipo."),
+                13, Ui.MUTED, false));
+        content.addView(Ui.spacer(this, 8));
 
-    private String readAsset(String name) throws Exception {
-        try (InputStream in = getAssets().open(name);
-             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return out.toString("UTF-8");
+        LinearLayout searchRow = Ui.row(this);
+        EditText search = Ui.field(this, "Buscar en "
+                + Cosmetics.TYPE_NAMES[cosType] + "…", cosQuery);
+        searchRow.addView(search, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        Button go = Ui.button(this, "Buscar", false);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        glp.leftMargin = Ui.dp(this, 8);
+        go.setLayoutParams(glp);
+        go.setOnClickListener(v -> {
+            cosQuery = search.getText().toString().trim();
+            cosShown = 30;
+            show("cosmeticos");
+        });
+        searchRow.addView(go);
+        content.addView(searchRow);
+        content.addView(Ui.spacer(this, 12));
+
+        String q = cosQuery.toLowerCase(java.util.Locale.ROOT);
+        int rendered = 0;
+        int total = 0;
+        for (int i = 0; i < Cosmetics.PER_TYPE; i++) {
+            if (!Cosmetics.matches(cosType, i, q)) continue;
+            total++;
+            if (rendered >= cosShown) continue;
+            rendered++;
+            final int index = i;
+            LinearLayout card = Ui.card(this);
+            LinearLayout row = Ui.row(this);
+            View dot = new View(this);
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(Cosmetics.color(cosType, i));
+            g.setCornerRadius(Ui.dp(this, 12));
+            dot.setBackground(g);
+            int ds = Ui.dp(this, 40);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ds, ds);
+            dlp.rightMargin = Ui.dp(this, 12);
+            dot.setLayoutParams(dlp);
+            row.addView(dot);
+            LinearLayout texts = Ui.column(this);
+            texts.addView(Ui.text(this, Cosmetics.name(cosType, i),
+                    15, Ui.TEXT, true));
+            LinearLayout chipRow = Ui.row(this);
+            chipRow.addView(Ui.chip(this, Cosmetics.rarity(i),
+                    Cosmetics.rarityColor(Cosmetics.rarity(i))));
+            chipRow.addView(Ui.chip(this, "#" + (i + 1), Ui.FAINT));
+            chipRow.addView(Ui.chip(this, "Gratis", Ui.GOOD));
+            texts.addView(chipRow);
+            row.addView(texts, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            card.addView(row);
+            boolean isEquipped = equipped == i;
+            Button equip = Ui.button(this,
+                    isEquipped ? "Equipado ✓ (toca para quitar)" : "Equipar",
+                    isEquipped);
+            equip.setOnClickListener(v -> {
+                Cosmetics.equip(prefs, cosType, isEquipped ? -1 : index);
+                toast(isEquipped ? "Cosmético quitado."
+                        : Cosmetics.name(cosType, index)
+                        + " equipado. Genera el pack para verlo en el juego.");
+                show("cosmeticos");
+            });
+            card.addView(equip);
+            content.addView(card);
+        }
+        content.addView(Ui.text(this,
+                "Mostrando " + rendered + " de " + total
+                + " en " + Cosmetics.TYPE_NAMES[cosType] + ".",
+                13, Ui.FAINT, false));
+        if (rendered < total) {
+            Button more = Ui.button(this, "Ver más", false);
+            more.setOnClickListener(v -> {
+                cosShown += 30;
+                show("cosmeticos");
+            });
+            content.addView(more);
         }
     }
 
@@ -581,7 +708,7 @@ public class MainActivity extends Activity {
         icon.setLayoutParams(ilp);
         row.addView(icon);
         LinearLayout texts = Ui.column(this);
-        texts.addView(Ui.text(this, "MoonClient Bedrock 0.2.0", 18, Ui.TEXT, true));
+        texts.addView(Ui.text(this, "MoonClient Bedrock 0.3.0", 18, Ui.TEXT, true));
         texts.addView(Ui.text(this, "Your Minecraft. Your Universe.",
                 13, Ui.MUTED, false));
         row.addView(texts);
@@ -591,8 +718,9 @@ public class MainActivity extends Activity {
                 "Módulos integrados en el juego por las vías oficiales de Bedrock "
                 + "(packs y Script API). Requiere Minecraft Bedrock oficial de "
                 + "Google Play: no incluye el juego, no lo modifica y no inyecta "
-                + "código. Sin cuentas, sin anuncios, sin pagos y sin recopilar "
-                + "datos: todo queda en tu teléfono.", 14, Ui.MUTED, false));
+                + "código. Sin cuentas, sin anuncios y sin pagos. Solo usa "
+                + "internet para el buscador de skins de NameMC cuando tú "
+                + "buscas; el resto queda en tu teléfono.", 14, Ui.MUTED, false));
         content.addView(about);
         setPrimaryAction("Generar e instalar pack", v -> installAddon());
     }

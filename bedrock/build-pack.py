@@ -32,9 +32,9 @@ def manifest(header, module, mtype):
     return {
         "format_version": 2,
         "header": {"name": "pack.name", "description": "pack.description",
-                   "uuid": header, "version": [0, 2, 0],
+                   "uuid": header, "version": [0, 3, 0],
                    "min_engine_version": [1, 21, 0]},
-        "modules": [{"type": mtype, "uuid": module, "version": [0, 2, 0]}],
+        "modules": [{"type": mtype, "uuid": module, "version": [0, 3, 0]}],
         "metadata": {"authors": ["SoyHckrcitoo"], "license": "MIT"},
     }
 
@@ -42,11 +42,11 @@ def manifest(header, module, mtype):
 def behavior_manifest():
     m = manifest(BEH_HEADER, BEH_MODULE, "data")
     m["modules"].append({"type": "script", "language": "javascript",
-                         "uuid": SCRIPT_MODULE, "version": [0, 2, 0],
+                         "uuid": SCRIPT_MODULE, "version": [0, 3, 0],
                          "entry": "scripts/main.js"})
     m["dependencies"] = [
         {"module_name": "@minecraft/server", "version": "1.14.0"},
-        {"uuid": RES_HEADER, "version": [0, 2, 0]},
+        {"uuid": RES_HEADER, "version": [0, 3, 0]},
     ]
     return m
 
@@ -126,8 +126,31 @@ def main():
         "textures/ui/crosshair.png": png_bytes(crosshair()),
     }
     config = {k: True for k in SCRIPT_IDS}
+    # Cosméticos de serie: uno por tipo (en la app se eligen entre
+    # 2.500 por tipo y viajan igual en el pack generado).
+    cosmetics = {
+        "aura": {"name": "Aura Lunar sin Contexto",
+                 "particle": "minecraft:endrod", "sound": "random.levelup",
+                 "line": "esto es cine"},
+        "muerte": {"name": "Muerte Galaxia sin Contexto",
+                   "particle": "minecraft:totem_particle",
+                   "sound": "random.explode", "line": "modo tieso activado"},
+        "kill": {"name": "Kill Neón sin Contexto",
+                 "particle": "minecraft:crit_particle",
+                 "sound": "random.levelup", "line": "esto se celebra"},
+        "meme": {"name": "Meme Lunar sin Contexto",
+                 "particle": "minecraft:heart_particle",
+                 "sound": "random.pop", "line": "esto no estaba en el guion"},
+        "emote": {"name": "Emote Lunar sin Contexto",
+                  "particle": "minecraft:enchantment_table_particle",
+                  "sound": "note.pling", "line": "confía en el proceso"},
+        "badge": {"name": "Badge Lunar sin Contexto",
+                  "particle": "minecraft:endrod", "sound": "random.orb",
+                  "line": "respeto máximo"},
+    }
     script = SCRIPT_SRC.read_text(encoding="utf-8").replace(
-        "__MOON_CONFIG__", json.dumps(config))
+        "__MOON_CONFIG__", json.dumps(config)).replace(
+        "__MOON_COSMETICS__", json.dumps(cosmetics, ensure_ascii=False))
     behavior_files = {
         "manifest.json": json.dumps(behavior_manifest(), indent=2).encode() + b"\n",
         "pack_icon.png": icon,

@@ -129,6 +129,9 @@ const SHAPES = {
   mascota: '<rect x="18" y="22" width="28" height="24" rx="7" fill="{c0}"/><circle cx="26" cy="33" r="3.5" fill="{c1}"/><circle cx="38" cy="33" r="3.5" fill="{c1}"/><path d="M32 22V12" stroke="{c1}" stroke-width="4"/><circle cx="32" cy="10" r="4" fill="{c1}"/>',
   efecto: '<path d="M14 46c10-16 24-24 36-26" fill="none" stroke="{c0}" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 9"/><path d="M46 10l2.5 6L55 18l-6.5 2L46 26l-2.5-6L37 18l6.5-2z" fill="{c1}"/>',
   emote: '<circle cx="32" cy="14" r="7" fill="{c0}"/><path d="M32 22v18M32 27L18 16M32 27l14-11M32 40l-10 15M32 40l10 15" stroke="{c0}" stroke-width="6" stroke-linecap="round" fill="none"/>',
+  muerte: '<circle cx="32" cy="26" r="14" fill="{c0}"/><circle cx="26" cy="24" r="4" fill="{c1}"/><circle cx="38" cy="24" r="4" fill="{c1}"/><path d="M22 44h20M26 52h12" stroke="{c0}" stroke-width="5" stroke-linecap="round"/>',
+  kill: '<path d="M36 6L16 38h14l-6 20 24-34H33z" fill="{c0}"/><circle cx="32" cy="32" r="26" fill="none" stroke="{c1}" stroke-width="3" stroke-dasharray="5 7"/>',
+  meme: '<rect x="10" y="14" width="44" height="30" rx="9" fill="{c0}"/><path d="M24 44l-4 12 16-12" fill="{c0}"/><circle cx="23" cy="29" r="3.5" fill="{c1}"/><circle cx="41" cy="29" r="3.5" fill="{c1}"/><path d="M24 37c5 3 11 3 16 0" stroke="{c1}" stroke-width="3" fill="none" stroke-linecap="round"/>',
   badge: '<circle cx="32" cy="32" r="22" fill="{c1}"/><circle cx="32" cy="32" r="22" fill="none" stroke="{c0}" stroke-width="4"/><path d="M39 22a12 12 0 1 0 5 16 15 15 0 0 1-5-16z" fill="{c0}"/>',
 };
 
@@ -140,7 +143,7 @@ function iconDataUri(item) {
   return `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
 }
 
-const CATALOG = RAW.map(([id, name, category, slot, rarity, description, colors, unlock, definition]) => {
+const CURATED = RAW.map(([id, name, category, slot, rarity, description, colors, unlock, definition]) => {
   const item = {
     id, name, category, slot, rarity, rarityColor: RARITIES[rarity],
     description, colors, free: true, unlock, definition, source: 'catalog',
@@ -148,9 +151,267 @@ const CATALOG = RAW.map(([id, name, category, slot, rarity, description, colors,
   item.icon = iconDataUri(item);
   return item;
 });
+const curatedById = new Map(CURATED.map((i) => [i.id, i]));
+const curatedByCategory = {};
+for (const item of CURATED) (curatedByCategory[item.category] ||= []).push(item);
 
-function catalogItem(id) {
-  return CATALOG.find((item) => item.id === id) || null;
+/* ------------------------------------------------------------------ *
+ * Catálogo virtual: 2.500 por tipo × 14 tipos = 35.000 cosméticos.
+ * No se guardan 35.000 archivos: cada item se genera de forma
+ * determinista desde (categoría, índice) con combinaciones de forma,
+ * paleta, patrón, material, rareza y nombre. La textura se pinta bajo
+ * demanda al equipar/exportar (texture.cjs). Todo gratis.
+ * ------------------------------------------------------------------ */
+const PER_TYPE = 2500;
+const CATEGORIES = {
+  aura:      { label: 'Auras', slot: 'aura' },
+  capa:      { label: 'Capas', slot: 'cape' },
+  alas:      { label: 'Alas', slot: 'wings' },
+  sombrero:  { label: 'Sombreros', slot: 'hat' },
+  mascara:   { label: 'Máscaras', slot: 'mask' },
+  mochila:   { label: 'Mochilas', slot: 'backpack' },
+  accesorio: { label: 'Accesorios flotantes', slot: 'accessory' },
+  mascota:   { label: 'Mascotas', slot: 'pet' },
+  efecto:    { label: 'Efectos', slot: 'effect_walk' },
+  emote:     { label: 'Emotes', slot: 'emote' },
+  badge:     { label: 'Badges', slot: 'badge' },
+  muerte:    { label: 'Animaciones de muerte', slot: 'death_animation' },
+  kill:      { label: 'Efectos de kill', slot: 'kill_effect' },
+  meme:      { label: 'Memes', slot: 'meme' },
+};
+const CATEGORY_KEYS = Object.keys(CATEGORIES);
+
+const PALETTES = [
+  ['#101a33', '#7cc4ff', '#ffffff'], ['#1b1040', '#9d7bff', '#ff5dd2'], ['#2a0e08', '#ff7a2e', '#ffd23e'],
+  ['#0e2a3a', '#2ee6ff', '#ffffff'], ['#14301c', '#3ecf6e', '#d8ffb0'], ['#0a0a12', '#ff4dd8', '#2ee6ff'],
+  ['#2a1e08', '#ffd23e', '#fff3b0'], ['#241533', '#c44dff', '#ffe45e'], ['#0a1a2a', '#2e7bff', '#9fd8ff'],
+  ['#2a0e20', '#ff5d8f', '#ffd23e'], ['#10262b', '#2ee6c8', '#ffffff'], ['#1c1c26', '#b8c0cc', '#7cc4ff'],
+  ['#33150f', '#e63b2e', '#ffb84d'], ['#0d2a14', '#5fd68a', '#ffe45e'], ['#20103a', '#8a5cff', '#2ee6ff'],
+  ['#2e1a3a', '#ff9a5c', '#fff3b0'], ['#081c2c', '#4db2ff', '#cfeaff'], ['#26121f', '#ff8fb3', '#ffffff'],
+  ['#14261c', '#a8e063', '#2ee6c8'], ['#1a1430', '#b7a6ff', '#ff5dd2'], ['#2c1a08', '#ffb84d', '#ff7a2e'],
+  ['#0a2436', '#7ce7ff', '#9d7bff'], ['#24102e', '#e04dff', '#7cc4ff'], ['#101c14', '#8affc1', '#ffd23e'],
+];
+const PATTERNS = ['galaxy', 'stars', 'flames', 'ice', 'lightning', 'circuit', 'smoke', 'scales', 'leaves', 'rings'];
+const MATERIALS = ['mate', 'brillante', 'cristal', 'metal lunar', 'terciopelo', 'neón suave', 'holográfico', 'obsidiana pulida'];
+const PARTICLES = ['minecraft:end_rod', 'minecraft:portal', 'minecraft:flame', 'minecraft:snowflake',
+  'minecraft:electric_spark', 'minecraft:glow', 'minecraft:smoke', 'minecraft:totem_of_undying',
+  'minecraft:cloud', 'minecraft:poof', 'minecraft:happy_villager', 'minecraft:dragon_breath'];
+const SOUNDS = ['minecraft:entity.player.levelup', 'minecraft:block.note_block.chime', 'minecraft:entity.firework_rocket.launch',
+  'minecraft:block.amethyst_block.chime', 'minecraft:entity.experience_orb.pickup', 'minecraft:block.bell.use',
+  'minecraft:entity.villager.yes', 'minecraft:item.totem.use'];
+
+const ADJ = ['Lunar', 'Cósmico', 'Nocturno', 'Estelar', 'Galáctico', 'Neón', 'Cristalino', 'Sombrío',
+  'Radiante', 'Místico', 'Eléctrico', 'Helado', 'Ígneo', 'Dorado', 'Plateado', 'Violeta', 'Celeste',
+  'Abisal', 'Solar', 'Eclipsado', 'Flotante', 'Turbo', 'Mini', 'Mega', 'Épico', 'Legendario',
+  'Silencioso', 'Brillante', 'Pixelado', 'Retro', 'Futurista', 'Ancestral', 'Salvaje', 'Tranquilo',
+  'Infinito', 'Secreto', 'Perdido', 'Eterno', 'Supremo', 'Absurdo', 'Dramático', 'Sospechoso'];
+const NOUNS = {
+  aura: ['Anillo', 'Halo', 'Espiral', 'Órbita', 'Resplandor', 'Círculo', 'Vórtice', 'Manto', 'Corona', 'Estela'],
+  capa: ['Manto', 'Capa', 'Velo', 'Estandarte', 'Túnica', 'Ala de tela', 'Bandera', 'Sábana heroica'],
+  alas: ['Alas', 'Plumas', 'Aletas', 'Propulsores', 'Velas', 'Membranas'],
+  sombrero: ['Sombrero', 'Corona', 'Gorra', 'Casco', 'Diadema', 'Chistera', 'Aureola', 'Capucha'],
+  mascara: ['Máscara', 'Visor', 'Antifaz', 'Careta', 'Rostro', 'Yelmo'],
+  mochila: ['Mochila', 'Zurrón', 'Cofre portátil', 'Propulsor', 'Maleta', 'Kit de aventura'],
+  accesorio: ['Orbe', 'Estrella', 'Mini luna', 'Cristal', 'Cometa', 'Satélite', 'Gema', 'Farolillo'],
+  mascota: ['Gatito', 'Robotito', 'Dragoncito', 'Búho', 'Zorrito', 'Axolote', 'Pingüino', 'Fantasma amistoso'],
+  efecto: ['Estela', 'Explosión', 'Anillo', 'Lluvia', 'Destello', 'Onda', 'Rastro', 'Salpicadura'],
+  emote: ['Baile', 'Saludo', 'Giro', 'Pose', 'Reverencia', 'Celebración', 'Ola', 'Flexión'],
+  badge: ['Insignia', 'Medalla', 'Emblema', 'Sello', 'Estrella', 'Escudo'],
+  muerte: ['Desvanecimiento', 'Explosión final', 'Ascensión', 'Caída teatral', 'Polvo estelar', 'Último suspiro', 'Rebobinado', 'Pantallazo final'],
+  kill: ['Remate', 'Golpe final', 'Confeti letal', 'Rayo de victoria', 'Marca del cazador', 'Fin del duelo'],
+  meme: ['Modo serio', 'Cara de circunstancia', 'Esto no ha pasado', 'Confía, soy pro', 'Lag mental', 'A mimir', 'Se viene', 'Clásico'],
+};
+const SUFFIX = ['de la Luna', 'del Vacío', 'de Medianoche', 'del Eclipse', 'de las Estrellas', 'del Amanecer',
+  'de Cristal', 'del Bosque', 'del Volcán', 'del Océano', 'de Neón', 'del Invierno', 'de la Galaxia',
+  'del Desierto', 'de la Tormenta', 'del Silencio', 'de la Victoria', 'del Caos', 'de la Calma', 'del Trueno'];
+const MEME_LINES = [
+  'POV: dijiste «una partida más» hace tres horas', 'Esto en mi cabeza se veía épico',
+  'Confía, llevo jugando desde ayer', 'El lag me ha traicionado (otra vez)',
+  'No era un hoyo, era una entrada secreta', 'Modo serio activado (no funciona)',
+  'Se ha caído solo, yo no he tocado nada', 'A mimir, mañana se gana',
+  'Esto cuenta como estrategia', 'Casi, casi… bueno, no tan casi',
+  'La lava me ha mirado mal', 'Speedrun de perder con estilo',
+  'Mi gato pisó el teclado, seguro', 'Esto lo he hecho a propósito',
+  'Nivel de confianza: 100%. Nivel de puntería: otro tema', 'Se viene el remontadón',
+];
+
+function hashSeed(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function rng(seed) {
+  let state = seed || 1;
+  return () => {
+    state |= 0; state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function pick(rand, arr) { return arr[Math.floor(rand() * arr.length)]; }
+function rarityRoll(rand) {
+  const r = rand();
+  if (r < 0.42) return 'Common';
+  if (r < 0.68) return 'Uncommon';
+  if (r < 0.85) return 'Rare';
+  if (r < 0.94) return 'Epic';
+  if (r < 0.985) return 'Legendary';
+  if (r < 0.997) return 'Mythic';
+  return 'Exclusive';
+}
+function texSize(category) {
+  if (category === 'capa' || category === 'alas') return { width: 64, height: 32 };
+  if (category === 'aura' || category === 'efecto' || category === 'muerte' || category === 'kill') return { width: 32, height: 32 };
+  return { width: 64, height: 64 };
+}
+function definitionFor(category, rand, pattern, seedText) {
+  const texture = { ...texSize(category), pattern, seed: seedText };
+  const particle = pick(rand, PARTICLES);
+  const count = 12 + Math.floor(rand() * 70);
+  const base = { texture, material: pick(rand, MATERIALS), animated: rand() < 0.45 };
+  switch (category) {
+    case 'aura': return { kind: 'particles', particle, shape: pick(rand, ['orbit', 'ring', 'spiral', 'sphere', 'disc', 'tilted-ring', 'galaxy-spiral']), count, radius: 0.7 + rand() * 0.9, speed: 0.01 + rand() * 0.06, trigger: 'always', ...base };
+    case 'capa': return { kind: 'cape', frames: base.animated ? 8 : 1, frameMs: base.animated ? 120 : 0, ...base };
+    case 'alas': return { kind: 'model', attach: 'back', cuboids: [cuboid([-14, 0, 2], [-2, 12, 3]), cuboid([2, 0, 2], [14, 12, 3])], flapSpeed: 0.6 + rand() * 1.6, ...base };
+    case 'sombrero': return { kind: 'model', attach: 'head', cuboids: [cuboid([-5, 8, -5], [5, 14, 5])], ...base };
+    case 'mascara': return { kind: 'model', attach: 'head', cuboids: [cuboid([-5, 3, -6], [5, 8, -5])], ...base };
+    case 'mochila': return { kind: 'model', attach: 'back', cuboids: [cuboid([-5, 0, 3], [5, 10, 7])], ...base };
+    case 'accesorio': return { kind: 'model', attach: 'shoulder-orbit', cuboids: [cuboid([-2, -2, -2], [2, 2, 2])], orbit: { radius: 12 + rand() * 6, speed: 0.3 + rand() * 0.9 }, ...base };
+    case 'mascota': return { kind: 'pet', model: { attach: 'follow', cuboids: [cuboid([-4, 0, -4], [4, 7, 4])] }, follow: { distance: 18 + rand() * 10, bobAmplitude: 1 + rand() * 3, bobSpeed: 1 + rand() * 2 }, ...base };
+    case 'efecto': return { kind: 'particles', particle, shape: pick(rand, ['trail', 'burst', 'ring', 'spiral']), count, radius: 0.3 + rand() * 1.2, speed: 0.02 + rand() * 0.1, trigger: pick(rand, ['walk', 'jump', 'land', 'spawn', 'victory']), ...base };
+    case 'emote': {
+      const amp = 50 + Math.floor(rand() * 90);
+      return { kind: 'emote', durationMs: 1200 + Math.floor(rand() * 1800), loop: rand() < 0.5,
+        keyframes: [kf(0, { body: [0, -amp / 4, 6], leftArm: [-amp - 40, 0, -30], rightArm: [-40, 0, 30], rootY: 0 }),
+          kf(0.5, { body: [0, amp / 4, -6], leftArm: [-40, 0, -30], rightArm: [-amp - 40, 0, 30], rootY: 4 }),
+          kf(1, { body: [0, -amp / 4, 6], leftArm: [-amp - 40, 0, -30], rightArm: [-40, 0, 30], rootY: 0 })], ...base };
+    }
+    case 'badge': return { kind: 'badge', shape: pick(rand, ['circle', 'moon', 'star', 'hexagon', 'shield', 'diamond']), glyph: pick(rand, ['☾', '★', '◆', '✦', '♛', 'M']), ...base };
+    case 'muerte': return { kind: 'death_animation', trigger: 'death', particle, count: count + 30,
+      shape: pick(rand, ['burst', 'spiral-up', 'ring', 'implosion', 'confetti', 'ghost-rise']),
+      sound: pick(rand, SOUNDS), durationMs: 1200 + Math.floor(rand() * 2200),
+      message: pick(rand, MEME_LINES), camera: pick(rand, ['slow-zoom-out', 'spin', 'tilt', 'none']), ...base };
+    case 'kill': return { kind: 'kill_effect', trigger: 'kill', particle, count: count + 20,
+      shape: pick(rand, ['burst', 'ring', 'lightning-strike', 'confetti', 'soul-rise']),
+      sound: pick(rand, SOUNDS), durationMs: 800 + Math.floor(rand() * 1600),
+      message: pick(rand, MEME_LINES), hitMarker: pick(rand, ['star', 'moon', 'cross', 'ring']), ...base };
+    case 'meme': return { kind: 'meme', trigger: pick(rand, ['equip', 'kill', 'death', 'emote', 'manual']),
+      text: pick(rand, MEME_LINES), particle, count: Math.floor(count / 2),
+      sound: pick(rand, SOUNDS), durationMs: 1500 + Math.floor(rand() * 2000),
+      bubble: pick(rand, ['speech', 'thought', 'banner', 'sign']), ...base };
+    default: return { kind: 'model', attach: 'back', cuboids: [cuboid([-3, 0, 3], [3, 8, 6])], ...base };
+  }
 }
 
-module.exports = { CATALOG, RARITIES, catalogItem, iconDataUri };
+/** Item determinista por (categoría, índice 0..2499). light = sin icono. */
+function itemAt(category, index, { light = false } = {}) {
+  const curated = curatedByCategory[category] || [];
+  if (index < curated.length) return curated[index];
+  const rand = rng(hashSeed(`moonclient:${category}:${index}`));
+  const noun = pick(rand, NOUNS[category]);
+  const adj = pick(rand, ADJ);
+  const suffix = pick(rand, SUFFIX);
+  const variant = 1 + Math.floor(rand() * 99);
+  const name = category === 'meme'
+    ? `${noun} ${adj} ${variant}`
+    : `${noun} ${adj} ${suffix}${rand() < 0.35 ? ` ${variant}` : ''}`;
+  const rarity = rarityRoll(rand);
+  const colors = pick(rand, PALETTES);
+  const pattern = pick(rand, PATTERNS);
+  const unlock = rarity === 'Exclusive'
+    ? (category === 'badge' ? CONTRIBUTION : EVENT)
+    : FREE;
+  const item = {
+    id: `${category}-${String(index + 1).padStart(4, '0')}`,
+    name, category, slot: CATEGORIES[category].slot,
+    rarity, rarityColor: RARITIES[rarity],
+    description: category === 'meme'
+      ? `Meme original de MoonClient: «${pick(rand, MEME_LINES)}»`
+      : `${CATEGORIES[category].label.slice(0, -1)} ${adj.toLowerCase()} ${suffix.toLowerCase()}, gratis para todos.`,
+    colors, free: true, unlock, source: 'catalog', index,
+    definition: definitionFor(category, rand, pattern, `${category}:${index}`),
+  };
+  if (!light) item.icon = iconDataUri(item);
+  return item;
+}
+
+let nameIndex = null;
+function buildNameIndex() {
+  nameIndex = [];
+  for (const category of CATEGORY_KEYS) {
+    for (let i = 0; i < PER_TYPE; i++) {
+      const item = itemAt(category, i, { light: true });
+      nameIndex.push({ category, index: i, id: item.id, rarity: item.rarity,
+        haystack: `${item.name} ${item.description} ${category} ${item.rarity}`.toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '') });
+    }
+  }
+  return nameIndex;
+}
+function catalogCounts() {
+  const counts = {};
+  for (const category of CATEGORY_KEYS) counts[category] = PER_TYPE;
+  return { perType: PER_TYPE, types: CATEGORY_KEYS.length, totalCatalog: PER_TYPE * CATEGORY_KEYS.length, counts };
+}
+/** Página del catálogo virtual con búsqueda/filtros sin materializar 35.000 iconos. */
+function catalogPage({ category = '', rarity = '', query = '', offset = 0, limit = 60 } = {}) {
+  const q = String(query || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const off = Math.max(0, Math.floor(offset) || 0);
+  const lim = Math.max(1, Math.min(240, Math.floor(limit) || 60));
+  let matches;
+  if (!q && !rarity) {
+    const cats = category && CATEGORIES[category] ? [category] : CATEGORY_KEYS;
+    const total = cats.length * PER_TYPE;
+    const items = [];
+    let skipped = 0;
+    for (const cat of cats) {
+      for (let i = 0; i < PER_TYPE && items.length < lim; i++) {
+        if (skipped < off) { skipped++; continue; }
+        items.push(itemAt(cat, i));
+      }
+      if (items.length >= lim) break;
+      if (skipped < off) skipped = Math.min(off, skipped + PER_TYPE - (skipped % PER_TYPE || 0));
+    }
+    // Recalculo simple y correcto del desplazamiento entre categorías:
+    if (cats.length > 1 && off >= PER_TYPE) {
+      items.length = 0;
+      let remaining = off;
+      for (const cat of cats) {
+        if (remaining >= PER_TYPE) { remaining -= PER_TYPE; continue; }
+        for (let i = remaining; i < PER_TYPE && items.length < lim; i++) items.push(itemAt(cat, i));
+        remaining = 0;
+        if (items.length >= lim) break;
+      }
+    }
+    matches = { items, total };
+  } else {
+    const index = nameIndex || buildNameIndex();
+    const found = index.filter((e) =>
+      (!category || e.category === category)
+      && (!rarity || e.rarity === rarity)
+      && (!q || e.haystack.includes(q)));
+    matches = {
+      total: found.length,
+      items: found.slice(off, off + lim).map((e) => itemAt(e.category, e.index)),
+    };
+  }
+  return { ...matches, offset: off, limit: lim, rarities: RARITIES, categories: CATEGORIES, ...catalogCounts() };
+}
+
+function catalogItem(id) {
+  if (curatedById.has(id)) return curatedById.get(id);
+  const m = /^([a-z]+)-(\d{4})$/.exec(String(id || ''));
+  if (!m || !CATEGORIES[m[1]]) return null;
+  const index = parseInt(m[2], 10) - 1;
+  if (index < 0 || index >= PER_TYPE) return null;
+  return itemAt(m[1], index);
+}
+
+/* Compatibilidad: CATALOG = solo los 60 curados (los 35.000 son virtuales). */
+const CATALOG = CURATED;
+
+module.exports = {
+  CATALOG, CURATED, RARITIES, catalogItem, iconDataUri,
+  CATEGORIES, CATEGORY_KEYS, PER_TYPE, itemAt, catalogPage, catalogCounts,
+};

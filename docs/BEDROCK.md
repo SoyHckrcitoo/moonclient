@@ -1,4 +1,4 @@
-# MoonClient Bedrock móvil v0.2.0
+# MoonClient Bedrock móvil v0.3.0
 
 Módulos **integrados en el juego, como en Java**, por las vías oficiales de
 Bedrock. Nada de ventana externa flotando encima: el HUD vive dentro de
@@ -38,9 +38,11 @@ y `!moon toggle <módulo>` enciende/apaga módulos sin salir del juego.
   a su ficha oficial y no se puede jugar desde MoonClient.
 - **No incluye el juego**, no redistribuye Minecraft, no modifica su
   APK, **no inyecta código** y no se salta ninguna licencia ni compra.
-- Sin permisos peligrosos: la v0.2 no pide ventana sobre otras apps ni
-  servicio en primer plano. Solo detecta si Minecraft está instalado y
-  comparte archivos con él cuando tú lo pides.
+- Sin permisos peligrosos: no pide ventana sobre otras apps ni
+  servicio en primer plano. Su único permiso es **INTERNET**, solo
+  para el buscador de skins de NameMC (y fallback Mojang) cuando el
+  usuario busca. Detecta si Minecraft está instalado y comparte
+  archivos con él cuando tú lo pides.
 - No afiliado a Mojang ni Microsoft.
 
 ## La app
@@ -55,12 +57,45 @@ principal siempre visible.
 | Inicio | Estado real de Minecraft instalado + versión, botón JUGAR fijo (abre el juego oficial) o Ir a Google Play, y cómo activar el pack |
 | Módulos | Toggles de cada módulo integrado, texto de la etiqueta HUD, matriz honesta de imposibles y botón «Generar e instalar pack» |
 | Packs | Generar tu `.mcaddon` con tus ajustes e importar `.mcpack/.mcaddon/.mcworld` tuyos |
-| Cosméticos | Generador procedural de skins 64×64 desde descripción, con moderación, vista previa y compartir PNG; catálogo Moon Cosmetics |
+| Cosméticos | Buscador de skins NameMC con «Ponérmela directo» y catálogo de 35.000 cosméticos gratis (2.500 por tipo) con memes y animaciones de muerte/kill |
 | Ajustes | Restablecer módulos e información legal |
 
-Equipar la skin: en Minecraft, Perfil → Editar personaje → skins
-clásicas → importar el PNG. Es manual porque Bedrock no permite a otra
-app equiparla por ti.
+## Buscador de skins NameMC
+
+Busca por usuario o término con los endpoints públicos de NameMC
+(`namemc.com/search`, `namemc.com/texture/<hash>.png`, vista previa con
+`render.namemc.com`), con User-Agent propio, caché de 6 h en el
+teléfono y límite de ritmo entre peticiones. «Ponérmela directo»
+descarga el PNG validado (firma PNG y 64×64/64×32) y se lo pasa a
+Minecraft oficial para equiparla como skin clásica en el vestidor
+(Perfil → Editar personaje → skins clásicas). Bedrock no permite a
+otra app equiparla sin pasar por el juego: ese último toque es dentro
+de Minecraft, y la app lo dice tal cual. Si NameMC no responde o
+bloquea, fallback a la API pública de perfiles de Mojang por nombre
+exacto, indicado en pantalla; si también falla, error honesto con
+enlace a NameMC. NameMC no está afiliado a Mojang ni Microsoft.
+
+## Cosméticos: 2.500 por tipo
+
+35.000 cosméticos gratis: auras, capas, alas, sombreros, máscaras,
+mochilas, accesorios flotantes, mascotas, efectos, emotes, badges,
+animaciones de muerte, efectos de kill y memes — 2.500 de cada tipo,
+generados de forma determinista combinando 50 estilos × 50 temas
+(nombres originales en español con humor meme, sin personajes ni
+imágenes con copyright), sin inflar el APK. Búsqueda, filtro por tipo
+y paginación en la app; se equipa uno por tipo y entra en el
+`.mcaddon` generado.
+
+Dentro del juego (mundos con el pack activado): auras/mascotas/
+accesorios orbitan con partículas, capas/alas/mochilas son estelas de
+partículas al moverte, sombrero/máscara partículas en la cabeza/cara,
+`!moon emote|meme|efecto` lanza mensaje + partículas + sonido, la
+animación de muerte explota en partículas con sonido y mensaje al
+morir, el efecto de kill hace lo mismo sobre la víctima al matar, y
+el badge firma tus mensajes de MoonClient. Honesto: en Bedrock son
+partículas/sonidos/mensajes de la Script API, no modelos 3D pegados
+al personaje, y en servidores ajenos solo se ven si el servidor
+instala el pack.
 
 ## Módulos integrados reales
 
@@ -82,7 +117,8 @@ Todos funcionan dentro del juego con el pack activado en el mundo:
 | Fullbright | Script API | Visión nocturna renovada por script |
 | Etiqueta MoonClient | JSON UI | Tu texto fijo en la esquina del HUD |
 | Crosshair personalizado | Resource pack | Mira propia estilo PvP |
-| Skins y cosméticos | App | Generador de skins; equipar en el vestidor |
+| Buscador de skins NameMC | App + NameMC/Mojang | Buscar, vista previa y «Ponérmela directo» al vestidor |
+| Cosméticos 2.500/tipo | Script API | Partículas, sonidos y mensajes; muerte/kill/memes incluidos |
 
 ## Imposibles sin modificar el juego (no se fingen)
 

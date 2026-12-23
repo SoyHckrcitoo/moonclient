@@ -4,6 +4,8 @@
 import { world, system, EquipmentSlot } from "@minecraft/server";
 
 const CONFIG = __MOON_CONFIG__;
+// Cosméticos equipados en la app (uno por tipo, de 2.500 por tipo).
+const COSMETICS = __MOON_COSMETICS__;
 
 const TOGGLES = ["coords", "direction", "speed", "worldclock", "vitals",
   "armorhud", "potions", "helditem", "counters", "waypoints", "hits",
@@ -213,12 +215,14 @@ world.afterEvents.entityDie.subscribe((event) => {
     if (dead && dead.typeId === "minecraft:player") {
       const deaths = addNumber(dead, "moon:deaths", 1);
       dead.sendMessage("§7☠ Muertes: " + deaths);
+      playDeathCosmetic(dead);
     }
     const killer = event.damageSource && event.damageSource.damagingEntity;
     if (killer && killer.typeId === "minecraft:player" &&
         (!dead || dead.id !== killer.id)) {
       const kills = addNumber(killer, "moon:kills", 1);
       killer.sendMessage("§7⚔ Kills: " + kills);
+      playKillCosmetic(killer, dead);
     }
   } catch (e) {}
 });
@@ -241,6 +245,8 @@ function helpText() {
     "§e!moon wp set <nombre>§r guarda waypoint aquí",
     "§e!moon wp list§r lista tus waypoints",
     "§e!moon wp del <nombre>§r borra un waypoint",
+    "§e!moon emote§r / §e!moon meme§r / §e!moon efecto§r cosméticos equipados",
+    "§e!moon cos§r lista tus cosméticos equipados",
     "§e!moon reset§r reinicia kills/muertes"
   ].join("\n");
 }
@@ -295,6 +301,13 @@ world.beforeEvents.chatSend.subscribe((event) => {
         saveWaypoints(player, list);
         player.sendMessage(list.length < before.length
           ? "§b📍 «" + name + "»§r borrado." : "§cNo existe «" + name + "».");
+      } else if (sub === "emote" || sub === "meme" || sub === "efecto") {
+        playActionCosmetic(player, sub);
+      } else if (sub === "cos") {
+        const names = Object.keys(COSMETICS).map((k) => "· " + k + ": " + COSMETICS[k].name);
+        player.sendMessage(names.length
+          ? "§b🌙 Cosméticos equipados§r:\n" + names.join("\n")
+          : "Sin cosméticos equipados. Elígelos en la app MoonClient y genera el pack.");
       } else if (sub === "reset") {
         try {
           player.setDynamicProperty("moon:kills", 0);
@@ -307,3 +320,133 @@ world.beforeEvents.chatSend.subscribe((event) => {
     } catch (e) {}
   });
 });
+
+// ---------- Cosméticos equipados (2.500 por tipo en la app) ----------
+// En Bedrock se materializan con partículas/sonidos/mensajes de la
+// Script API dentro de mundos con el pack activado. Capas/alas/etc.
+// son estelas de partículas, no modelos 3D: se dice tal cual.
+function burst(entity, particle, count, radius, height) {
+  try {
+    const loc = entity.location;
+    for (let i = 0; i < count; i++) {
+      const a = (Math.PI * 2 * i) / count;
+      entity.dimension.spawnParticle(particle, {
+        x: loc.x + Math.cos(a) * radius,
+        y: loc.y + height,
+        z: loc.z + Math.sin(a) * radius
+      });
+    }
+  } catch (e) {}
+}
+
+function playSound(player, sound) {
+  try { player.playSound(sound); } catch (e) {}
+}
+
+function badgePrefix() {
+  return COSMETICS.badge ? "§d[" + COSMETICS.badge.name + "]§r " : "";
+}
+
+function playDeathCosmetic(player) {
+  const c = COSMETICS.muerte;
+  if (c) {
+    burst(player, c.particle, 24, 1.2, 1.0);
+    burst(player, c.particle, 16, 0.6, 1.8);
+    playSound(player, c.sound);
+    try {
+      world.sendMessage(badgePrefix() + "§7☠ " + player.name +
+        " ha caído: " + c.name + "§r");
+    } catch (e) {}
+  }
+  const meme = COSMETICS.meme;
+  if (meme) {
+    try { player.sendMessage("§e😂 " + meme.line); } catch (e) {}
+  }
+}
+
+function playKillCosmetic(killer, victim) {
+  const c = COSMETICS.kill;
+  if (c) {
+    if (victim) burst(victim, c.particle, 20, 1.0, 1.0);
+    burst(killer, c.particle, 12, 0.8, 1.6);
+    playSound(killer, c.sound);
+    try {
+      killer.sendMessage(badgePrefix() + "§c⚔ " + c.name + "§r");
+    } catch (e) {}
+  }
+  const meme = COSMETICS.meme;
+  if (meme) {
+    try {
+      world.sendMessage(badgePrefix() + "§e😂 " + killer.name + ": " + meme.line);
+    } catch (e) {}
+  }
+}
+
+function playActionCosmetic(player, kind) {
+  const c = COSMETICS[kind];
+  if (!c) {
+    player.sendMessage("§cNo tienes " + kind + " equipado. Elígelo en la app MoonClient.");
+    return;
+  }
+  burst(player, c.particle, 18, 1.0, 1.4);
+  playSound(player, c.sound);
+  try {
+    if (kind === "meme") {
+      world.sendMessage(badgePrefix() + "§e😂 " + player.name + ": " + c.line);
+    } else {
+      world.sendMessage(badgePrefix() + "§b✨ " + player.name + " usa " + c.name);
+    }
+  } catch (e) {}
+}
+
+// Auras y compañía: partículas periódicas alrededor del jugador.
+let cosTick = 0;
+system.runInterval(() => {
+  cosTick++;
+  for (const player of world.getAllPlayers()) {
+    try {
+      const loc = player.location;
+      const a = (cosTick % 20) / 20 * Math.PI * 2;
+      const orbit = (c, radius, height, phase) => {
+        if (!c) return;
+        player.dimension.spawnParticle(c.particle, {
+          x: loc.x + Math.cos(a + phase) * radius,
+          y: loc.y + height,
+          z: loc.z + Math.sin(a + phase) * radius
+        });
+      };
+      orbit(COSMETICS.aura, 1.1, 0.4, 0);
+      orbit(COSMETICS.aura, 1.1, 1.2, Math.PI);
+      orbit(COSMETICS.mascota, 1.6, 0.7, 1.5);
+      orbit(COSMETICS.accesorio, 0.9, 2.1, 3.0);
+      if (COSMETICS.sombrero) orbit(COSMETICS.sombrero, 0.45, 2.05, 0.8);
+      if (COSMETICS.mascara) {
+        const rot = player.getRotation().y * Math.PI / 180;
+        player.dimension.spawnParticle(COSMETICS.mascara.particle, {
+          x: loc.x - Math.sin(rot) * 0.45,
+          y: loc.y + 1.62,
+          z: loc.z + Math.cos(rot) * 0.45
+        });
+      }
+      // Estelas traseras: capa, alas y mochila.
+      const vel = player.getVelocity();
+      const moving = Math.abs(vel.x) + Math.abs(vel.z) > 0.02;
+      if (moving) {
+        const rot = player.getRotation().y * Math.PI / 180;
+        const backX = Math.sin(rot), backZ = -Math.cos(rot);
+        const trail = (c, side, height) => {
+          if (!c) return;
+          player.dimension.spawnParticle(c.particle, {
+            x: loc.x + backX * 0.5 + Math.cos(rot) * side,
+            y: loc.y + height,
+            z: loc.z + backZ * 0.5 + Math.sin(rot) * side
+          });
+        };
+        trail(COSMETICS.capa, 0, 1.2);
+        trail(COSMETICS.alas, 0.7, 1.5);
+        trail(COSMETICS.alas, -0.7, 1.5);
+        trail(COSMETICS.mochila, 0, 1.45);
+      }
+    } catch (e) {}
+  }
+}, 4);

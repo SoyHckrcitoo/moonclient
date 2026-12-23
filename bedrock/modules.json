@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.3.0",
   "platform": "bedrock-android",
   "legal": "Módulos integrados por vías oficiales: behavior pack con Script API (@minecraft/server) y resource pack con JSON UI. Sin ventana externa, sin inyección, sin modificar el juego. Exige Minecraft Bedrock oficial de Google Play. En servidores solo si el servidor instala el pack.",
   "sections": [
@@ -124,10 +124,18 @@
     },
     {
       "id": "skins",
-      "name": "Skins y cosméticos",
+      "name": "Buscador de skins NameMC",
       "category": "Resource pack (JSON UI)",
       "state": "Integrado",
-      "note": "Generador de skins PNG; se equipa en el vestidor del juego.",
+      "note": "Busca skins en NameMC y póntela directo: se importa a Minecraft y se equipa en el vestidor.",
+      "toggleable": false
+    },
+    {
+      "id": "cosmetics",
+      "name": "Cosméticos 2.500 por tipo",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "35.000 gratis (14 tipos x 2.500) con memes y animaciones de muerte/kill; equipar en la app y generar el pack.",
       "toggleable": false
     },
     {
@@ -178,5 +186,27 @@
       "note": "En un servidor solo funcionan los packs que instala el servidor. Ningún cliente legal mete HUD en servidores ajenos.",
       "toggleable": false
     }
-  ]
+  ],
+  "cosmetics": {
+    "perType": 2500,
+    "types": 14,
+    "total": 35000,
+    "free": true,
+    "typeIds": [
+      "aura",
+      "capa",
+      "alas",
+      "sombrero",
+      "mascara",
+      "mochila",
+      "accesorio",
+      "mascota",
+      "efecto",
+      "emote",
+      "badge",
+      "muerte",
+      "kill",
+      "meme"
+    ]
+  }
 }

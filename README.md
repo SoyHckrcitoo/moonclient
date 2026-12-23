@@ -14,7 +14,7 @@ Cliente y launcher premium de Minecraft Java para Windows, con identidad y códi
 - **Perfiles/instancias aislados**: Vanilla, PvP, Survival, Hypixel, SkyBlock, Modded, Performance y Personalizado, cada uno con su carpeta (mods, config, saves), CRUD, duplicar y copias de seguridad zip con restauración.
 - **Módulos MoonClient**: configuración en `<instancia>/config/moonclient.json` (45+ módulos con posición/escala/color), editable desde el launcher y desde el juego.
 - **Noticias oficiales** de Minecraft con caché, y **comprobación de actualizaciones** contra GitHub Releases (avisa y abre la release; nunca descarga ni ejecuta instaladores por su cuenta).
-- Moon Library (Modrinth + CurseForge) y Moon Cosmetics + Moon AI Studio se cargan como módulos dinámicos; si no están en la build, la UI lo dice en vez de fingir.
+- Moon Library (Modrinth + CurseForge) y Moon Cosmetics + buscador de skins NameMC se cargan como módulos dinámicos; si no están en la build, la UI lo dice en vez de fingir.
 
 ## Bloqueos externos reales (no son bugs)
 

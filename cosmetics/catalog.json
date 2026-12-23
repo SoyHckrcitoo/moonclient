@@ -1,8 +1,88 @@
 {
-  "version": 1,
-  "generatedAt": "2026-12-23T00:39:47.761Z",
+  "version": 2,
+  "generatedAt": "2026-12-23T13:51:24.579Z",
   "free": true,
-  "items": [
+  "catalog": {
+    "perType": 2500,
+    "types": 14,
+    "totalCatalog": 35000,
+    "counts": {
+      "aura": 2500,
+      "capa": 2500,
+      "alas": 2500,
+      "sombrero": 2500,
+      "mascara": 2500,
+      "mochila": 2500,
+      "accesorio": 2500,
+      "mascota": 2500,
+      "efecto": 2500,
+      "emote": 2500,
+      "badge": 2500,
+      "muerte": 2500,
+      "kill": 2500,
+      "meme": 2500
+    }
+  },
+  "categories": {
+    "aura": {
+      "label": "Auras",
+      "slot": "aura"
+    },
+    "capa": {
+      "label": "Capas",
+      "slot": "cape"
+    },
+    "alas": {
+      "label": "Alas",
+      "slot": "wings"
+    },
+    "sombrero": {
+      "label": "Sombreros",
+      "slot": "hat"
+    },
+    "mascara": {
+      "label": "Máscaras",
+      "slot": "mask"
+    },
+    "mochila": {
+      "label": "Mochilas",
+      "slot": "backpack"
+    },
+    "accesorio": {
+      "label": "Accesorios flotantes",
+      "slot": "accessory"
+    },
+    "mascota": {
+      "label": "Mascotas",
+      "slot": "pet"
+    },
+    "efecto": {
+      "label": "Efectos",
+      "slot": "effect_walk"
+    },
+    "emote": {
+      "label": "Emotes",
+      "slot": "emote"
+    },
+    "badge": {
+      "label": "Badges",
+      "slot": "badge"
+    },
+    "muerte": {
+      "label": "Animaciones de muerte",
+      "slot": "death_animation"
+    },
+    "kill": {
+      "label": "Efectos de kill",
+      "slot": "kill_effect"
+    },
+    "meme": {
+      "label": "Memes",
+      "slot": "meme"
+    }
+  },
+  "note": "Catálogo virtual determinista: 2.500 por tipo. Solo los curados llevan textura en disco; el resto se genera bajo demanda.",
+  "curated": [
     {
       "id": "aura-estrellas",
       "name": "Aura de Estrellas",

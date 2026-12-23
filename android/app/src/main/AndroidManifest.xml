@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- Solo para el buscador de skins de NameMC (y fallback Mojang)
+         cuando el usuario busca. Es el único permiso de la app. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
 
     <!-- Detectar el Minecraft Bedrock oficial instalado. Sin esto Android 11+
          oculta el paquete y no podríamos decir la verdad sobre si está. -->

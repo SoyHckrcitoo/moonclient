@@ -1,35 +1,32 @@
 'use strict';
 /**
- * Regenera cosmetics/catalog.json y cosmetics/textures/<id>.png desde el
- * catálogo en código. Uso: node cosmetics/generate-assets.cjs
- * Las texturas son procedurales propias (semilla = id del item).
+ * Regenera cosmetics/catalog.json con el resumen del catálogo virtual
+ * (35.000 items: 2.500 × 14 tipos) y las texturas de los 60 curados.
+ * El resto de texturas se pintan bajo demanda al equipar; no se guardan
+ * 35.000 archivos. Uso: node cosmetics/generate-assets.cjs
  */
 const fs = require('node:fs');
 const path = require('node:path');
-const { CATALOG } = require('../src/main/services/cosmetics/catalog.cjs');
-const { TYPES, generateLocal } = require('../src/main/services/cosmetics/generator.cjs');
+const { CURATED, catalogCounts, CATEGORIES } = require('../src/main/services/cosmetics/catalog.cjs');
+const { textureForItem } = require('../src/main/services/cosmetics/texture.cjs');
 
 const outDir = __dirname;
 const texturesDir = path.join(outDir, 'textures');
 fs.mkdirSync(texturesDir, { recursive: true });
 
-const typeByCategory = {};
-for (const [type, meta] of Object.entries(TYPES)) {
-  if (!typeByCategory[meta.category]) typeByCategory[meta.category] = type;
-}
-
-const items = CATALOG.map((item) => {
-  const type = typeByCategory[item.category] || 'cape';
-  const { texturePng } = generateLocal({
-    prompt: item.name, type, options: { colors: item.colors },
-  });
+const items = CURATED.map((item) => {
   const textureFile = `textures/${item.id}.png`;
-  fs.writeFileSync(path.join(outDir, textureFile), texturePng);
+  fs.writeFileSync(path.join(outDir, textureFile), textureForItem(item));
   return { ...item, textureFile };
 });
 
 fs.writeFileSync(
   path.join(outDir, 'catalog.json'),
-  JSON.stringify({ version: 1, generatedAt: new Date().toISOString(), free: true, items }, null, 2),
+  JSON.stringify({
+    version: 2, generatedAt: new Date().toISOString(), free: true,
+    catalog: catalogCounts(), categories: CATEGORIES,
+    note: 'Catálogo virtual determinista: 2.500 por tipo. Solo los curados llevan textura en disco; el resto se genera bajo demanda.',
+    curated: items,
+  }, null, 2),
 );
-console.log(`Catálogo: ${items.length} cosméticos, texturas en cosmetics/textures/`);
+console.log(`Catálogo virtual: ${catalogCounts().totalCatalog} cosméticos; texturas curadas: ${items.length}`);

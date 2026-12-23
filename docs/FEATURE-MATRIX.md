@@ -31,15 +31,15 @@ Estados honestos: **Implementada** = código presente y probado en lo comprobabl
 Configuración completa en el launcher (44 módulos: HUD, armor, pociones, coordenadas, FPS/CPS/ping, keystrokes, crosshair, dirección, scoreboard, boss bar, efectos, memoria, reloj, cronómetro, texto, toggle sprint/sneak, zoom, waypoints, fullbright, time/weather changer, auto text/GG, partículas, hit color, etc.) guardada en `config/moonclient.json` por instancia: **Implementada (configuración)**.
 Render y comportamiento dentro de Minecraft: **Pendiente** — requiere el mod cliente en juego; la UI lo marca «Sin verificar» y no se promete que un módulo funcione en partida hasta que exista y se pruebe. Freelook, motion blur, item physics, 1.7 visuals, combo/reach display, scrollable tooltips, menu blur, hitbox, saturation, playtime: **Pendiente** en esa misma fase.
 
-## Moon Cosmetics + Moon AI Studio (todo gratis)
+## Moon Cosmetics (todo gratis)
 | Función | Estado | Nota |
 |---|---|---|
-| Catálogo 60 cosméticos, rarezas, favoritos, presets, inventario | Implementada | Auras, capas, alas, sombreros, máscaras, mochilas, mascotas, efectos, emotes, badges |
-| Visor 3D en el launcher | Implementada | Vista previa orientativa en canvas |
-| AI Studio generación local | Implementada | Procedural determinista, texturas PNG reales; se etiqueta como procedural, no IA |
-| AI Studio proveedor IA externo | En desarrollo | Con clave propia del usuario; sin clave no se finge |
-| Moderación de prompts e imports | Implementada | No desactivable; validación de textura, sin clasificador visual |
+| Catálogo 35.000 (2.500 × 14 tipos) con memes, muerte y kill | Implementada | Virtual determinista, paginado, búsqueda/filtros; textura bajo demanda al equipar |
+| Favoritos, presets, inventario, visor 3D | Implementada | Vista previa orientativa en canvas |
+| Creación de cosméticos por IA | Retirada | Eliminada el 2026-12-23 por decisión del usuario |
+| Editor manual de importados + moderación de imports | Implementada | No desactivable; validación de textura |
 | Exportar/importar .mooncosmetic | Implementada | Anti-falsificación de badges/rareza |
-| Render de cosméticos en partida y sincronización entre usuarios | Pendiente | Requiere mod en juego + backend |
-| Galería pública, amigos, social, panel admin, badges especiales | Pendiente | Diseño en COSMETICS.md; requiere servidor con cuentas |
+| Buscador de skins NameMC + ponérsela directo | En desarrollo | NameMC público + API oficial de skins; aplicar exige cuenta activa y Client ID aprobado |
+| Render de cosméticos en partida y sincronización | Pendiente | Requiere mod en juego + backend |
+| Galería pública, amigos, social, panel admin | Pendiente | Requiere servidor con cuentas |
 | Pagos/suscripciones/monedas | No compatible | Por diseño: MoonClient es gratis siempre |

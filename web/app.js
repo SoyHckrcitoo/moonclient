@@ -15,10 +15,10 @@
     },
     android: {
       name: "Android",
-      url: RELEASE + "/download/v0.1.0/MoonClient-Bedrock-0.2.0.apk",
+      url: RELEASE + "/download/v0.1.0/MoonClient-Bedrock-0.3.0.apk",
       label: "Descargar APK para Android",
       eyebrow: "MoonClient Bedrock · Android · Requiere Minecraft de Google Play",
-      lead: "Estás en Android: MoonClient Bedrock es la versión pequeña para tu teléfono, con módulos integrados dentro del juego mediante packs oficiales, HUD en pantalla y generador de skins. Exige Minecraft Bedrock oficial instalado desde Google Play y mejorará poco a poco.",
+      lead: "Estás en Android: MoonClient Bedrock es la versión pequeña para tu teléfono, con módulos integrados dentro del juego mediante packs oficiales, HUD en pantalla, 35.000 cosméticos y buscador de skins NameMC. Exige Minecraft Bedrock oficial instalado desde Google Play y mejorará poco a poco.",
       note: "Descarga directa del APK (367 KB) desde la release oficial de GitHub. Android te pedirá permitir instalar desde tu navegador. MoonClient no incluye Minecraft: si no lo tienes, la app te manda a su ficha oficial de Google Play.",
       note2: "APK firmado en modo debug por ahora. Necesitas Minecraft Bedrock oficial de Google Play para jugar; MoonClient no lo incluye ni lo modifica."
     },
@@ -211,7 +211,7 @@
     var st = document.getElementById("demo-mc-status");
     st.textContent = "Esto es la demo web. En tu Android, este botón abre tu Minecraft Bedrock oficial instalado desde Google Play.";
   });
-  var cos = [["Aura Lunar", "Legendary", "#f5c451"], ["Alas del Vacío", "Epic", "#b7a6ff"], ["Capa Nebulosa", "Rare", "#8fc1ff"], ["Badge Founder", "Exclusive", "#ff8fb3"]];
+  var cos = [["Aura Lunar", "2.500 auras", "#f5c451"], ["Muerte Meme", "2.500 muertes", "#b7a6ff"], ["Kill Explosiva", "2.500 kills", "#8fc1ff"], ["Badge Founder", "2.500 badges", "#ff8fb3"]];
   var grid = document.getElementById("demo-cosmetics");
   if (grid) cos.forEach(function (c) {
     var d = document.createElement("div"); d.className = "cos-item";
@@ -233,5 +233,10 @@
   }
   drawSkin();
   var skinBtn = document.getElementById("demo-skin-btn");
-  if (skinBtn) skinBtn.addEventListener("click", drawSkin);
+  if (skinBtn) skinBtn.addEventListener("click", function () {
+    drawSkin();
+    var q = document.getElementById("demo-skin-q");
+    var st = document.getElementById("demo-skin-status");
+    if (st) st.textContent = q && q.value ? "Demo: en la app real buscaría «" + q.value + "» en NameMC y podrías ponértela directo." : "Escribe un usuario y en la app real se busca en NameMC al momento.";
+  });
 })();

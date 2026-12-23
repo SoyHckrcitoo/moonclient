@@ -1,12 +1,11 @@
 'use strict';
 /**
- * Moon Cosmetics + Moon AI Studio — registro IPC (cosmetics:*).
+ * Moon Cosmetics — registro IPC (cosmetics:*).
  * Contrato: docs/IPC-CONTRACT.md, sección Moon Cosmetics. Todo gratis:
  * no hay pagos, suscripciones, monedas, lootboxes ni publicidad.
  *
  * Asunciones sobre el core (defensivas, documentadas):
  * - handle(channel, fn) envuelve {ok,data} / {ok:false,error}.
- * - getSettings() devuelve settings internos (aiApiKey solo vive en main).
  * - getInstance() sin id devuelve la instancia activa o null; también se
  *   acepta getInstance(id). Si lanza o devuelve null, equipar sigue
  *   guardando en el inventario y simplemente no escribe en ninguna
@@ -19,8 +18,8 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { CATALOG, RARITIES, catalogItem, iconDataUri } = require('./catalog.cjs');
-const { TYPES, generateLocal, generateExternal } = require('./generator.cjs');
+const { RARITIES, catalogItem, catalogPage, iconDataUri } = require('./catalog.cjs');
+const { TYPES, textureForItem } = require('./texture.cjs');
 const { validateTexture } = require('./png.cjs');
 const { moderateItemText, normalize } = require('./moderation.cjs');
 
@@ -48,7 +47,7 @@ function registerCosmetics(ctx = {}) {
 
   function defaultInventory() {
     return {
-      unlocked: CATALOG.filter((i) => i.unlock.type === 'free').map((i) => i.id),
+      unlocked: [], // lo gratis del catálogo virtual está desbloqueado sin listarlo
       equipped: {}, equippedOptions: {}, favorites: [], presets: [],
       history: [], badges: [], customItems: [],
     };
@@ -56,10 +55,6 @@ function registerCosmetics(ctx = {}) {
   function loadInventory() {
     const saved = readJson(inventoryFile, null);
     const inv = { ...defaultInventory(), ...(saved && typeof saved === 'object' ? saved : {}) };
-    // Los cosméticos gratuitos nuevos del catálogo se desbloquean solos.
-    for (const item of CATALOG) {
-      if (item.unlock.type === 'free' && !inv.unlocked.includes(item.id)) inv.unlocked.push(item.id);
-    }
     return inv;
   }
   function saveInventory(inv) { writeJsonAtomic(inventoryFile, inv); }
@@ -135,14 +130,16 @@ function registerCosmetics(ctx = {}) {
 
   // ---------------------------------------------------------- catálogo
   handle('cosmetics:catalog', async (p = {}) => {
-    const query = normalize(p.query || '');
-    const items = CATALOG.filter((item) => {
-      if (p.category && item.category !== p.category) return false;
-      if (p.rarity && item.rarity !== p.rarity) return false;
-      if (query && !normalize(`${item.name} ${item.description} ${item.category}`).includes(query)) return false;
-      return true;
+    if (p.favoritesOnly) {
+      const inv = loadInventory();
+      const items = inv.favorites.map((id) => findItem(inv, id)).filter(Boolean)
+        .filter((i) => (!p.category || i.category === p.category) && (!p.rarity || i.rarity === p.rarity));
+      return { items, total: items.length, offset: 0, limit: items.length };
+    }
+    return catalogPage({
+      category: p.category || '', rarity: p.rarity || '', query: p.query || '',
+      offset: p.offset || 0, limit: p.limit || 60,
     });
-    return { items, total: items.length, rarities: RARITIES };
   });
 
   handle('cosmetics:inventory', async () => {
@@ -154,7 +151,7 @@ function registerCosmetics(ctx = {}) {
   handle('cosmetics:badges', async () => {
     const inv = loadInventory();
     return {
-      catalog: CATALOG.filter((i) => i.category === 'badge'),
+      catalog: catalogPage({ category: 'badge', limit: 60 }).items,
       assigned: inv.badges,
       note: 'Los badges especiales los asigna el equipo/servidor; no se pueden falsificar desde el cliente ni comprar.',
     };
@@ -166,11 +163,16 @@ function registerCosmetics(ctx = {}) {
     const inv = loadInventory();
     const item = findItem(inv, p.itemId);
     if (!item) throw new CosmeticsError(`No existe el cosmético «${p.itemId}».`, 'NO_EXISTE');
-    if (!inv.unlocked.includes(item.id)) {
+    if (item.unlock.type !== 'free' && !inv.unlocked.includes(item.id)) {
       throw new CosmeticsError(
         `«${item.name}» aún no está desbloqueado: ${item.unlock.label}. Nunca se desbloquea pagando.`,
         'BLOQUEADO',
       );
+    }
+    // Textura bajo demanda: el catálogo virtual no guarda 35.000 PNG.
+    if (!fs.existsSync(texturePath(item.id))) {
+      fs.mkdirSync(assetsDir, { recursive: true });
+      fs.writeFileSync(texturePath(item.id), textureForItem(item));
     }
     inv.equipped[item.slot] = item.id;
     if (p.options && typeof p.options === 'object') inv.equippedOptions[item.slot] = { ...p.options };
@@ -227,7 +229,7 @@ function registerCosmetics(ctx = {}) {
     const skipped = [];
     inv.equipped = {};
     for (const [slot, itemId] of Object.entries(preset.equipped || {})) {
-      if (inv.unlocked.includes(itemId) && findItem(inv, itemId)) inv.equipped[slot] = itemId;
+      const it = findItem(inv, itemId); if (it && (it.unlock.type === 'free' || inv.unlocked.includes(itemId))) inv.equipped[slot] = itemId;
       else skipped.push(itemId);
     }
     inv.equippedOptions = { ...(preset.equippedOptions || {}) };
@@ -247,61 +249,25 @@ function registerCosmetics(ctx = {}) {
     return { presets: inv.presets };
   });
 
-  // ---------------------------------------------------------- Moon AI Studio
-  handle('cosmetics:aiGenerate', async (p = {}) => {
-    const prompt = String(p.prompt || '').trim();
-    if (!prompt) throw new CosmeticsError('Describe el cosmético que quieres crear.', 'SIN_PROMPT');
-    const options = p.options && typeof p.options === 'object' ? p.options : {};
-    const settings = typeof getSettings === 'function' ? (getSettings() || {}) : {};
-    const wantsExternal = options.engine === 'external-ai' || options.engine === 'external';
-    const wantsLocal = options.engine === 'local-procedural' || options.engine === 'local';
-    let generated;
-    if (wantsExternal || (!wantsLocal && settings.aiApiKey)) {
-      generated = await generateExternal({ prompt, type: p.type, options, settings, fetchImpl: ctx.fetchImpl });
-    } else {
-      generated = generateLocal({ prompt, type: p.type, options });
-    }
-    const { item, texturePng } = generated;
-    fs.mkdirSync(assetsDir, { recursive: true });
-    fs.writeFileSync(texturePath(item.id), texturePng);
-    const inv = loadInventory();
-    inv.customItems = [item, ...inv.customItems.filter((i) => i.id !== item.id)];
-    if (!inv.unlocked.includes(item.id)) inv.unlocked.push(item.id);
-    pushHistory(inv, 'ai-generate', item.id);
-    saveInventory(inv);
-    notify('cosmetics:changed', { generated: item.id });
-    return {
-      item: withPreview(item),
-      engine: item.engine,
-      note: item.engine === 'local-procedural'
-        ? 'Generación local procedural gratuita (sin IA externa). Si pones tu clave de IA en Ajustes, Moon AI Studio puede usar tu proveedor.'
-        : 'Generado con tu proveedor de IA externo y convertido a textura utilizable.',
-    };
-  });
-
-  handle('cosmetics:aiEdit', async (p = {}) => {
+  // ---------------------------------------------------------- editor manual
+  handle('cosmetics:editOptions', async (p = {}) => {
     const inv = loadInventory();
     const existing = inv.customItems.find((i) => i.id === p.itemId);
-    if (!existing) {
-      throw new CosmeticsError('Solo se pueden editar cosméticos generados o importados en Moon AI Studio.', 'NO_EDITABLE');
-    }
+    if (!existing) throw new CosmeticsError('Solo se pueden editar cosméticos de tu galería (importados).', 'NO_EDITABLE');
     const options = { ...(existing.options || {}), ...(p.options || {}) };
-    const settings = typeof getSettings === 'function' ? (getSettings() || {}) : {};
-    const { item, texturePng } = existing.engine === 'external-ai' && settings.aiApiKey && options.engine !== 'local'
-      ? await generateExternal({ prompt: existing.prompt, type: existing.type, options, settings, fetchImpl: ctx.fetchImpl })
-      : generateLocal({ prompt: existing.prompt, type: existing.type, options });
-    item.id = existing.id;
-    item.createdAt = existing.createdAt;
-    item.version = (existing.version || 1) + 1;
-    item.updatedAt = new Date().toISOString();
+    const colors = Array.isArray(options.colors)
+      ? options.colors.filter((c) => /^#[0-9a-f]{6}$/i.test(c)).slice(0, 4) : existing.colors;
+    const item = { ...existing, colors: colors.length ? colors : existing.colors,
+      options, version: (existing.version || 1) + 1, updatedAt: new Date().toISOString() };
+    item.icon = iconDataUri(item);
     fs.mkdirSync(assetsDir, { recursive: true });
-    fs.writeFileSync(texturePath(item.id), texturePng);
+    fs.writeFileSync(texturePath(item.id), textureForItem(item, options));
     inv.customItems = inv.customItems.map((i) => (i.id === item.id ? item : i));
-    pushHistory(inv, 'ai-edit', item.id);
+    pushHistory(inv, 'edit', item.id);
     saveInventory(inv);
     if (Object.values(inv.equipped).includes(item.id)) writeInstanceConfig(inv, p);
     notify('cosmetics:changed', { edited: item.id });
-    return { item: withPreview(item), engine: item.engine };
+    return { item: withPreview(item) };
   });
 
   // ---------------------------------------------------------- compartir
@@ -313,12 +279,7 @@ function registerCosmetics(ctx = {}) {
     let textureBase64 = null;
     const file = texturePath(item.id);
     if (fs.existsSync(file)) textureBase64 = fs.readFileSync(file).toString('base64');
-    else if (item.definition && item.definition.texture && item.definition.texture.seed) {
-      // Cosmético del catálogo: se genera su textura procedural al exportar.
-      const { generateLocal: gen } = require('./generator.cjs');
-      const type = Object.keys(TYPES).find((t) => TYPES[t].category === item.category) || 'cape';
-      textureBase64 = gen({ prompt: item.name, type, options: { colors: item.colors } }).texturePng.toString('base64');
-    }
+    else textureBase64 = textureForItem(item).toString('base64');
     const payload = {
       format: 'mooncosmetic', version: 1, exportedAt: new Date().toISOString(),
       item: { ...item, icon: undefined }, textureBase64,
@@ -344,7 +305,7 @@ function registerCosmetics(ctx = {}) {
     // por badge del equipo ni escribir fuera de la carpeta de assets.
     const name = String(raw.name || '').trim().slice(0, 60);
     if (!name) throw new CosmeticsError('El cosmético importado no tiene nombre.', 'IMPORT_INVALIDO');
-    moderateItemText({ name, description: raw.description, prompt: raw.prompt });
+    moderateItemText({ name, description: raw.description });
     const type = TYPES[raw.type] ? raw.type
       : Object.keys(TYPES).find((t) => TYPES[t].category === raw.category);
     if (!type) throw new CosmeticsError('El cosmético importado tiene un tipo desconocido.', 'IMPORT_INVALIDO');
@@ -368,8 +329,7 @@ function registerCosmetics(ctx = {}) {
       definition: raw.definition && typeof raw.definition === 'object'
         ? raw.definition
         : { kind: 'cape', texture: { width: meta.width, height: meta.height } },
-      source: 'imported', engine: raw.engine === 'external-ai' ? 'external-ai' : 'local-procedural',
-      prompt: String(raw.prompt || '').slice(0, 300),
+      source: 'imported',
       options: raw.options && typeof raw.options === 'object' ? raw.options : {},
       version: 1, createdAt: new Date().toISOString(),
     };
@@ -391,11 +351,11 @@ function registerCosmetics(ctx = {}) {
     let items = inv.customItems.map(withPreview);
     if (p.category) items = items.filter((i) => i.category === p.category);
     if (p.favoritesOnly) items = items.filter((i) => inv.favorites.includes(i.id));
-    if (query) items = items.filter((i) => normalize(`${i.name} ${i.description} ${i.prompt || ''}`).includes(query));
+    if (query) items = items.filter((i) => normalize(`${i.name} ${i.description}`).includes(query));
     if (p.sort === 'name') items.sort((a, b) => a.name.localeCompare(b.name));
     return {
       items, total: items.length,
-      note: 'Galería local (tus creaciones e importados). La galería pública con valoraciones y reportes requiere el backend de cuentas, aún pendiente de desplegar; mientras tanto se comparte con archivos .mooncosmetic.',
+      note: 'Galería local (tus importados). La galería pública con valoraciones y reportes requiere el backend de cuentas, aún pendiente de desplegar; mientras tanto se comparte con archivos .mooncosmetic.',
     };
   });
 

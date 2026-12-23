@@ -1,21 +1,23 @@
 'use strict';
-/* Moon Cosmetics + Moon AI Studio — TODO gratis, cero pagos.
-   Sin precios, sin monedas, sin comprar: catálogo gratuito, equipar, favoritos,
-   presets, badges, generación/edición con IA y galería local.
-   Visor 3D propio en canvas: personaje voxel dibujado por código. */
+/* Moon Cosmetics — TODO gratis, cero pagos.
+   Catálogo virtual de 35.000 cosméticos (2.500 por tipo, 14 tipos con
+   memes y animaciones de muerte/kill), paginado desde el proceso principal
+   para no colgar la interfaz. Sin creación por IA: galería local con
+   importados y editor manual. Visor 3D propio en canvas. */
 
-const COS_TYPES = [
-  ['capa', 'Capa'], ['alas', 'Alas'], ['sombrero', 'Sombrero / corona'],
-  ['aura', 'Aura'], ['mascota', 'Mascota'], ['estela', 'Estela'],
-  ['bufanda', 'Bufanda'], ['gafas', 'Gafas'], ['emote', 'Emote'], ['otro', 'Otro'],
+const COS_CATEGORIES = [
+  ['aura', 'Auras'], ['capa', 'Capas'], ['alas', 'Alas'], ['sombrero', 'Sombreros'],
+  ['mascara', 'Máscaras'], ['mochila', 'Mochilas'], ['accesorio', 'Accesorios flotantes'],
+  ['mascota', 'Mascotas'], ['efecto', 'Efectos'], ['emote', 'Emotes'], ['badge', 'Badges'],
+  ['muerte', 'Animaciones de muerte'], ['kill', 'Efectos de kill'], ['meme', 'Memes'],
 ];
 const cos = {
   tab: 'catalog', loaded: false, loading: false, error: null,
-  catalog: [], inventory: { unlocked: [], equipped: {}, favorites: [], presets: [], history: [] },
+  catalog: [], catalogTotal: 35000, page: 0, pageSize: 48,
+  inventory: { unlocked: [], equipped: {}, favorites: [], presets: [], history: [] },
   badges: null, gallery: null,
   filters: { query: '', category: '', rarity: '', favorites: false },
-  previewId: null, aiResult: null, aiError: null, aiBusy: false, editingId: null,
-  ai: { prompt: '', type: 'capa' },
+  previewId: null, editingId: null,
   options: { color: '#7cc4ff', intensity: 70, scale: 1, rotation: 0, positionX: 0, positionY: 0, speed: 1, opacity: 100 },
 };
 const normTxt = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -40,6 +42,9 @@ function cosType(item) {
   if (/bufanda|scarf/.test(t)) return 'bufanda';
   if (/gafa|glasses|lentes/.test(t)) return 'gafas';
   if (/emote|baile|gesto/.test(t)) return 'emote';
+  if (/muerte|death|kill|meme|efecto/.test(t)) return 'estela';
+  if (/mascara|mask/.test(t)) return 'gafas';
+  if (/mochila|backpack/.test(t)) return 'bufanda';
   return 'otro';
 }
 function equippedMap() {
@@ -62,7 +67,7 @@ function isLocked(item) {
 function findCosItem(id) {
   return cos.catalog.find((i) => i.id === id)
     || asArray(cos.gallery, 'items').find((i) => i.id === id)
-    || (cos.aiResult && cos.aiResult.id === id ? cos.aiResult : null);
+    || null;
 }
 function itemColor(item) {
   if (cos.editingId && item && item.id === cos.editingId) return cos.options.color;
@@ -71,14 +76,20 @@ function itemColor(item) {
 }
 
 async function loadCosmetics(force) {
-  if (cos.loading || (cos.loaded && !force)) return;
+  if (cos.loading) return;
+  if (cos.loaded && !force) return;
   cos.loading = true; cos.error = null;
   try {
     const [catalog, inventory] = await Promise.all([
-      invoke('cosmetics:catalog', {}),
+      invoke('cosmetics:catalog', {
+        category: cos.filters.category, rarity: cos.filters.rarity,
+        query: cos.filters.query, favoritesOnly: cos.filters.favorites,
+        offset: cos.page * cos.pageSize, limit: cos.pageSize,
+      }),
       invoke('cosmetics:inventory'),
     ]);
     cos.catalog = asArray(catalog, 'items');
+    cos.catalogTotal = catalog && typeof catalog.total === 'number' ? catalog.total : cos.catalog.length;
     if (inventory && typeof inventory === 'object') {
       cos.inventory = Object.assign({ unlocked: [], equipped: {}, favorites: [], presets: [], history: [] }, inventory);
     }
@@ -89,12 +100,17 @@ async function loadCosmetics(force) {
   cos.loading = false;
   if (state.section === 'cosmetics') drawCosmetics();
 }
+function reloadCatalog(resetPage) {
+  if (resetPage) cos.page = 0;
+  cos.loaded = false;
+  loadCosmetics(true);
+}
 
 function renderCosmetics() {
   const root = $('#section-cosmetics');
   root.innerHTML = `
     <div class="section-head"><div><h1>Moon Cosmetics</h1>
-      <p class="subtitle">Capas, alas, auras, mascotas y más. <strong>Todo gratis, para siempre:</strong>
+      <p class="subtitle">35.000 cosméticos: 2.500 de cada tipo, con memes y animaciones de muerte y kill. <strong>Todo gratis, para siempre:</strong>
       sin tienda, sin monedas y sin pagar por nada. Lo que equipes solo lo verán otros usuarios de MoonClient sincronizados, no todo Minecraft.</p></div>
       <span class="badge ok" style="font-size:13px;padding:7px 14px">${icon('check')} 100% gratis</span></div>
     <div class="cos-layout">
@@ -114,7 +130,7 @@ function renderCosmetics() {
       <div>
         <div class="cos-tabs" role="tablist">
           ${[['catalog', 'sparkles', 'Catálogo'], ['equipped', 'check', 'Equipados y presets'],
-             ['badges', 'eye', 'Badges'], ['studio', 'wand', 'Moon AI Studio'], ['gallery', 'library', 'Galería']]
+             ['badges', 'eye', 'Badges'], ['gallery', 'library', 'Galería']]
             .map(([id, ic, label]) => `<button data-cos-tab="${id}" class="${cos.tab === id ? 'active' : ''}">${icon(ic)}${label}</button>`).join('')}
         </div>
         <div id="cos-body"></div>
@@ -148,7 +164,7 @@ function drawCosmetics() {
     return;
   }
   ({ catalog: drawCatalog, equipped: drawEquipped, badges: drawBadges,
-     studio: drawStudio, gallery: drawGallery }[cos.tab] || drawCatalog)(body);
+     gallery: drawGallery }[cos.tab] || drawCatalog)(body);
 }
 function updateViewerCaption() {
   const cap = $('#viewer-caption'); if (!cap) return;
@@ -165,44 +181,45 @@ function updateViewerCaption() {
 /* ---------- Catálogo ---------- */
 function drawCatalog(body) {
   const f = cos.filters;
-  const categories = Array.from(new Set(cos.catalog.map((i) => i.category).filter(Boolean))).sort();
-  const rarities = Array.from(new Set(cos.catalog.map((i) => i.rarity).filter(Boolean)));
-  const q = normTxt(f.query);
-  const items = cos.catalog.filter((i) =>
-    (!f.category || i.category === f.category)
-    && (!f.rarity || i.rarity === f.rarity)
-    && (!f.favorites || isFavorite(i.id))
-    && (!q || normTxt(i.name + ' ' + (i.description || '') + ' ' + (i.category || '')).includes(q)));
+  const rarities = ['Common', 'Uncommon', 'Rare', 'Epic', 'Legendary', 'Mythic', 'Exclusive'];
+  const pages = Math.max(1, Math.ceil(cos.catalogTotal / cos.pageSize));
   body.innerHTML = `
     <div class="lib-toolbar">
       <div class="search-box">${icon('search')}
-        <input class="input" id="cos-query" placeholder="Buscar cosméticos…" value="${esc(f.query)}" aria-label="Buscar cosméticos"></div>
+        <input class="input" id="cos-query" placeholder="Buscar entre 35.000 cosméticos…" value="${esc(f.query)}" aria-label="Buscar cosméticos"></div>
       <button class="btn ${f.favorites ? 'btn-primary' : 'btn-ghost'}" id="cos-fav-filter">${icon('heart')}Favoritos</button>
       <button class="btn btn-ghost" id="cos-refresh" title="Recargar catálogo">${icon('refresh')}</button>
     </div>
     <div class="lib-filters">
-      <select class="input" id="cos-category" aria-label="Categoría">
-        <option value="">Todas las categorías</option>
-        ${categories.map((c) => `<option ${f.category === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+      <select class="input" id="cos-category" aria-label="Tipo">
+        <option value="">Todos los tipos (14)</option>
+        ${COS_CATEGORIES.map(([v, l]) => `<option value="${v}" ${f.category === v ? 'selected' : ''}>${l} · 2.500</option>`).join('')}</select>
       <select class="input" id="cos-rarity" aria-label="Rareza">
         <option value="">Toda rareza</option>
         ${rarities.map((r) => `<option ${f.rarity === r ? 'selected' : ''}>${esc(r)}</option>`).join('')}</select>
-      <span class="badge ok" style="align-self:center">${items.length} cosméticos · todos gratis</span>
+      <span class="badge ok" style="align-self:center">${cos.catalogTotal.toLocaleString('es')} cosméticos · todos gratis</span>
     </div>
-    ${items.length ? `<div class="cos-grid">${items.map((i) => cosCardHtml(i)).join('')}</div>`
-      : `<div class="empty"><strong>${cos.catalog.length ? 'Nada con esos filtros' : 'El catálogo está vacío'}</strong>
-         ${cos.catalog.length ? 'Prueba con otra búsqueda o quita filtros.' : 'Cuando el catálogo tenga cosméticos aparecerán aquí, gratis. También puedes crear el tuyo en Moon AI Studio.'}</div>`}`;
+    ${cos.catalog.length ? `<div class="cos-grid">${cos.catalog.map((i) => cosCardHtml(i)).join('')}</div>`
+      : `<div class="empty"><strong>Nada con esos filtros</strong>Prueba con otra búsqueda o quita filtros.</div>`}
+    <div class="row" style="justify-content:center;margin-top:18px;align-items:center">
+      <button class="btn btn-ghost btn-sm" id="cos-prev" ${cos.page <= 0 ? 'disabled' : ''}>Anterior</button>
+      <span style="color:var(--muted)">Página ${cos.page + 1} de ${pages.toLocaleString('es')}</span>
+      <button class="btn btn-ghost btn-sm" id="cos-next" ${cos.page + 1 >= pages ? 'disabled' : ''}>Siguiente</button>
+    </div>`;
   const query = $('#cos-query', body);
+  let debounce = null;
   query.addEventListener('input', () => {
     cos.filters.query = query.value;
-    const pos = query.selectionStart;
-    drawCatalog(body);
-    const q2 = $('#cos-query', body); q2.focus(); q2.setSelectionRange(pos, pos);
+    clearTimeout(debounce);
+    debounce = setTimeout(() => reloadCatalog(true), 350);
   });
-  $('#cos-category', body).addEventListener('change', (e) => { cos.filters.category = e.target.value; drawCatalog(body); });
-  $('#cos-rarity', body).addEventListener('change', (e) => { cos.filters.rarity = e.target.value; drawCatalog(body); });
-  $('#cos-fav-filter', body).addEventListener('click', () => { cos.filters.favorites = !cos.filters.favorites; drawCatalog(body); });
-  $('#cos-refresh', body).addEventListener('click', () => loadCosmetics(true));
+  $('#cos-category', body).addEventListener('change', (e) => { cos.filters.category = e.target.value; reloadCatalog(true); });
+  $('#cos-rarity', body).addEventListener('change', (e) => { cos.filters.rarity = e.target.value; reloadCatalog(true); });
+  $('#cos-fav-filter', body).addEventListener('click', () => { cos.filters.favorites = !cos.filters.favorites; reloadCatalog(true); });
+  $('#cos-refresh', body).addEventListener('click', () => reloadCatalog(false));
+  const prev = $('#cos-prev', body), next = $('#cos-next', body);
+  if (prev) prev.addEventListener('click', () => { cos.page = Math.max(0, cos.page - 1); reloadCatalog(false); });
+  if (next) next.addEventListener('click', () => { cos.page += 1; reloadCatalog(false); });
   bindCosCards(body);
 }
 function cosCardHtml(item) {
@@ -370,8 +387,7 @@ async function drawGallery(body) {
   if (state.section !== 'cosmetics' || cos.tab !== 'gallery') return;
   const items = asArray(cos.gallery, 'items');
   body.innerHTML = `
-    <div class="notice info">${icon('library')}<p>Esta es tu galería <strong>local</strong>: tus creaciones y los
-      cosméticos que importes de amigos. Una galería pública necesita servidor y aún no existe; no te lo fingimos.</p>
+    <div class="notice info">${icon('library')}<p>Esta es tu galería <strong>local</strong>: los cosméticos que importes de amigos. Una galería pública necesita servidor y aún no existe; no te lo fingimos.</p>
       <button class="btn btn-ghost btn-sm" id="gallery-import">${icon('download')}Importar .mooncosmetic</button></div>
     ${items.length ? `<div class="cos-grid">${items.map((i) => `
       <div class="card cos-card ${isEquipped(i.id) ? 'equipped' : ''} ${cos.previewId === i.id ? 'previewing' : ''}"
@@ -385,18 +401,19 @@ async function drawGallery(body) {
           ${isEquipped(i.id)
             ? `<button class="btn btn-ghost btn-sm" data-cos-unequip="${esc(cosSlot(i))}">${icon('x')}Quitar</button>`
             : `<button class="btn btn-primary btn-sm" data-cos-equip="${esc(i.id)}">${icon('check')}Equipar</button>`}
-          <button class="icon-btn" title="Editar en Moon AI Studio" data-gallery-edit="${esc(i.id)}">${icon('sliders')}</button>
+          <button class="icon-btn" title="Editar a mano" data-gallery-edit="${esc(i.id)}">${icon('sliders')}</button>
           <button class="icon-btn" title="Exportar .mooncosmetic" data-gallery-export="${esc(i.id)}">${icon('download')}</button>
         </div>
       </div>`).join('')}</div>`
-    : `<div class="empty"><strong>Tu galería está vacía</strong>Crea tu primer cosmético en Moon AI Studio o importa uno de un amigo.</div>`}`;
+    : `<div class="empty"><strong>Tu galería está vacía</strong>Importa un .mooncosmetic de un amigo o elige del catálogo de 35.000.</div>`}`;
+  body.insertAdjacentHTML('afterbegin', editorHtml());
+  bindEditor(body);
   $('#gallery-import', body).addEventListener('click', importCosmetic);
   bindCosCards(body);
   $$('[data-gallery-edit]', body).forEach((b) => b.addEventListener('click', () => {
     cos.editingId = b.dataset.galleryEdit;
     cos.previewId = cos.editingId;
-    cos.tab = 'studio';
-    renderCosmetics();
+    drawCosmetics();
   }));
   $$('[data-gallery-export]', body).forEach((b) => b.addEventListener('click', () => exportCosmetic(b.dataset.galleryExport)));
 }
@@ -419,7 +436,7 @@ async function exportCosmetic(itemId) {
   await act(() => invoke('cosmetics:export', { itemId, filePath }), 'Cosmético exportado. Compártelo gratis con quien quieras');
 }
 
-/* ---------- Moon AI Studio ---------- */
+/* ---------- Editor manual (sin IA) ---------- */
 function optionsHtml(prefix) {
   const o = cos.options;
   const slider = (key, label, min, max, step) => `
@@ -448,120 +465,32 @@ function bindOptions(body) {
     });
   });
 }
-function drawStudio(body) {
+function editorHtml() {
   const editing = cos.editingId ? findCosItem(cos.editingId) : null;
-  const galleryItems = asArray(cos.gallery, 'items');
-  body.innerHTML = `
-    <div class="card" style="margin-bottom:16px">
-      <h3>${icon('wand')} Moon AI Studio</h3>
-      <p class="hint" style="margin:6px 0 14px">Describe el cosmético y la IA genera su textura y definición, guardadas en tu galería.
-        Gratis, sin límites de pago. Si el contenido no pasa la moderación, verás el motivo exacto.</p>
-      <div class="field"><label>Describe tu cosmético</label>
-        <textarea class="input" id="ai-prompt" maxlength="400"
-          placeholder="Ej. capa negra con luna creciente morada y estrellas pequeñas">${esc(cos.ai.prompt)}</textarea></div>
-      <div class="row">
-        <div class="field"><label>Tipo</label><select class="input" id="ai-type">
-          ${COS_TYPES.map(([v, l]) => `<option value="${v}" ${cos.ai.type === v ? 'selected' : ''}>${l}</option>`).join('')}
-        </select></div>
-        <button class="btn btn-primary" id="ai-generate" ${cos.aiBusy ? 'disabled' : ''} style="padding:12px 22px">
-          ${cos.aiBusy ? '<span class="spinner"></span>Generando…' : icon('sparkles') + 'Generar gratis'}</button>
-      </div>
-      ${cos.aiError ? `<div class="moderation-box">${esc(cos.aiError)}</div>` : ''}
-      ${cos.aiResult ? `<div class="card" style="margin-top:16px;border-color:rgba(74,222,128,.45)">
-        <div style="display:flex;gap:15px;align-items:center">
-          <div class="cos-icon" style="width:84px;height:84px;margin:0;flex:none">
-            ${cos.aiResult.icon && /^(data:|https:)/.test(cos.aiResult.icon)
-              ? `<img src="${esc(cos.aiResult.icon)}" alt="">` : icon('sparkles')}</div>
-          <div style="flex:1;min-width:0"><strong style="font-size:16px">${esc(cos.aiResult.name || 'Cosmético generado')}</strong>
-            <div style="color:var(--muted);font-size:13px">${esc(cos.aiResult.description || cos.ai.prompt)}</div>
-            <div class="cos-meta" style="margin-bottom:0">
-              <span class="badge rarity ${rarityClass(cos.aiResult.rarity)}">${esc(cos.aiResult.rarity || 'Creación propia')}</span>
-              <span class="badge ok">Gratis · en tu galería</span></div></div>
-        </div>
-        <div class="row" style="margin-top:14px">
-          <button class="btn btn-primary btn-sm" id="ai-result-equip">${icon('check')}Equipar</button>
-          <button class="btn btn-ghost btn-sm" id="ai-result-edit">${icon('sliders')}Editar</button>
-          <button class="btn btn-ghost btn-sm" id="ai-result-export">${icon('download')}Exportar</button>
-        </div></div>` : ''}
-    </div>
-    <div class="card">
-      <h3>${icon('sliders')} Editor</h3>
-      <p class="hint" style="margin:6px 0 13px">Ajusta color, intensidad, escala, rotación, posición, velocidad y transparencia.
-        El visor de la izquierda lo muestra en directo${editing ? ` sobre «${esc(editing.name)}»` : ''}.</p>
-      <div class="row" style="margin-bottom:8px">
-        <div class="field" style="margin:0"><label>Cosmético a editar</label>
-          <select class="input" id="ai-edit-select">
-            <option value="">— Elige de tu galería —</option>
-            ${galleryItems.map((i) => `<option value="${esc(i.id)}" ${cos.editingId === i.id ? 'selected' : ''}>${esc(i.name || i.id)}</option>`).join('')}
-          </select></div>
-        <button class="btn btn-ghost" id="ai-edit-load">${icon('refresh')}Cargar galería</button>
-      </div>
-      ${optionsHtml()}
-      <div class="row" style="margin-top:6px">
-        <button class="btn btn-primary" id="ai-edit-save" ${editing ? '' : 'disabled'}>
-          ${icon('check')}${editing ? 'Guardar cambios en «' + esc(editing.name) + '»' : 'Elige un cosmético para guardar'}</button>
-        ${editing ? `<button class="btn btn-ghost" id="ai-edit-cancel">Dejar de editar</button>` : ''}
-      </div>
-    </div>`;
-  $('#ai-prompt', body).addEventListener('input', (e) => { cos.ai.prompt = e.target.value; });
-  $('#ai-type', body).addEventListener('change', (e) => { cos.ai.type = e.target.value; });
-  bindOptions(body);
-  $('#ai-generate', body).addEventListener('click', generateCosmetic);
-  const equipBtn = $('#ai-result-equip', body);
-  if (equipBtn) equipBtn.addEventListener('click', () => equipCosmetic(cos.aiResult.id, equipBtn));
-  const editBtn = $('#ai-result-edit', body);
-  if (editBtn) editBtn.addEventListener('click', () => {
-    cos.editingId = cos.aiResult.id; cos.previewId = cos.aiResult.id; drawCosmetics();
-  });
-  const exportBtn = $('#ai-result-export', body);
-  if (exportBtn) exportBtn.addEventListener('click', () => exportCosmetic(cos.aiResult.id));
-  $('#ai-edit-select', body).addEventListener('change', (e) => {
-    cos.editingId = e.target.value || null;
-    if (cos.editingId) cos.previewId = cos.editingId;
-    drawCosmetics();
-  });
-  $('#ai-edit-load', body).addEventListener('click', async () => {
-    cos.gallery = null;
-    const r = await act(() => invoke('cosmetics:gallery'));
-    if (r !== undefined) { cos.gallery = r; drawCosmetics(); }
-  });
-  const saveBtn = $('#ai-edit-save', body);
-  if (saveBtn && editing) saveBtn.addEventListener('click', async () => {
-    saveBtn.disabled = true; saveBtn.innerHTML = '<span class="spinner"></span>Guardando…';
-    const r = await act(() => invoke('cosmetics:aiEdit', {
-      itemId: cos.editingId, options: Object.assign({}, cos.options),
-    }), 'Cambios guardados');
-    if (r !== undefined) {
-      if (r && r.id) {
-        const idx = asArray(cos.gallery, 'items').findIndex((i) => i.id === r.id);
-        if (idx >= 0 && cos.gallery && Array.isArray(cos.gallery.items)) cos.gallery.items[idx] = r;
-        if (cos.aiResult && cos.aiResult.id === r.id) cos.aiResult = r;
-      }
-      drawCosmetics();
-    } else { saveBtn.disabled = false; saveBtn.innerHTML = icon('check') + 'Guardar cambios'; }
-  });
-  const cancelBtn = $('#ai-edit-cancel', body);
-  if (cancelBtn) cancelBtn.addEventListener('click', () => { cos.editingId = null; drawCosmetics(); });
+  if (!editing) return '';
+  return `<div class="card" style="margin-bottom:16px">
+    <h3>${icon('sliders')} Editor manual · ${esc(editing.name)}</h3>
+    <p class="hint" style="margin:6px 0 13px">Ajusta color e intensidad a mano; la textura se regenera en tu PC al guardar.</p>
+    ${optionsHtml()}
+    <div class="row" style="margin-top:6px">
+      <button class="btn btn-primary" id="cos-edit-save">${icon('check')}Guardar cambios</button>
+      <button class="btn btn-ghost" id="cos-edit-cancel">Dejar de editar</button>
+    </div></div>`;
 }
-async function generateCosmetic() {
-  const prompt = cos.ai.prompt.trim();
-  if (!prompt) { toast('Describe primero el cosmético que quieres', 'err'); return; }
-  cos.aiBusy = true; cos.aiError = null; drawCosmetics();
-  try {
-    const result = await invoke('cosmetics:aiGenerate', {
-      prompt, type: cos.ai.type, options: Object.assign({}, cos.options),
-    });
-    cos.aiResult = result && result.item ? result.item : result;
-    if (cos.aiResult && cos.aiResult.id) cos.previewId = cos.aiResult.id;
-    cos.gallery = null;
-    toast('Cosmético generado y guardado en tu galería', 'ok');
-  } catch (e) {
-    /* Moderación u otro error: se muestra tal cual viene del IPC. */
-    cos.aiError = e.message;
-    toast(e.message, 'err');
-  }
-  cos.aiBusy = false;
-  if (state.section === 'cosmetics') drawCosmetics();
+function bindEditor(body) {
+  bindOptions(body);
+  const save = $('#cos-edit-save', body);
+  if (save) save.addEventListener('click', async () => {
+    save.disabled = true;
+    const r = await act(() => invoke('cosmetics:editOptions', {
+      itemId: cos.editingId,
+      options: { colors: [cos.options.color], intensity: cos.options.intensity / 70, scale: cos.options.scale },
+    }), 'Cambios guardados');
+    if (r !== undefined) { cos.gallery = null; drawGallery(body); }
+    else save.disabled = false;
+  });
+  const cancel = $('#cos-edit-cancel', body);
+  if (cancel) cancel.addEventListener('click', () => { cos.editingId = null; drawCosmetics(); });
 }
 
 /* ---------- Visor 3D propio (canvas, personaje voxel por código) ---------- */

@@ -1,8 +1,7 @@
 package com.soyhckrcitoo.moonclient.bedrock;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -11,11 +10,31 @@ import java.util.HashSet;
 import java.util.Set;
 
 public class LogicTest {
-    @Test public void moderationBlocks() {
-        assertNull(Moderation.check("galaxia morada con cuernos"));
-        assertNotNull(Moderation.check("skin desnuda"));
-        assertNotNull(Moderation.check("Pikachu de Pokemon"));
-        assertNotNull(Moderation.check(""));
+    @Test public void cosmetics2500PerTypeUniqueNames() {
+        assertEquals(14, Cosmetics.TYPE_IDS.length);
+        assertEquals(2500, Cosmetics.PER_TYPE);
+        for (int t = 0; t < Cosmetics.TYPE_IDS.length; t++) {
+            Set<String> names = new HashSet<>();
+            for (int i = 0; i < Cosmetics.PER_TYPE; i++) {
+                assertTrue("nombre duplicado en " + Cosmetics.TYPE_IDS[t],
+                        names.add(Cosmetics.name(t, i)));
+            }
+            assertEquals(2500, names.size());
+        }
+    }
+
+    @Test public void cosmeticsSearchAndRarity() {
+        assertTrue(Cosmetics.matches(0, 0, ""));
+        assertTrue(Cosmetics.matches(13, 5, "meme"));
+        assertFalse(Cosmetics.matches(0, 0, "zzz-no-existe"));
+        assertEquals("Common", Cosmetics.rarity(0));
+        assertEquals("Exclusive", Cosmetics.rarity(99));
+    }
+
+    @Test public void skinPngValidationRejectsGarbage() {
+        assertFalse(NameMc.validSkinPng(null));
+        assertFalse(NameMc.validSkinPng(new byte[10]));
+        assertFalse(NameMc.validSkinPng("no soy un png de skin".getBytes()));
     }
 
     @Test public void modulesHonestStates() {

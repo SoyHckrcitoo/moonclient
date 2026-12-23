@@ -43,10 +43,9 @@ test('settings: saneado y clave CurseForge oculta', () => {
   assert.equal('curseforgeApiKey' in pub, false);
   store.setSettings({ curseforgeApiKey: '' }); // vacío = no tocar
   assert.equal(store.getSettingsInternal().curseforgeApiKey, 'secreta123');
-  store.setSettings({ aiProvider: 'local', aiApiKey: 'clave-ia' });
-  assert.equal(store.getSettings().aiApiKeySet, true);
-  assert.equal('aiApiKey' in store.getSettings(), false);
-  assert.equal(store.getSettings().aiProvider, 'local');
+  // La creación por IA se retiró: no quedan ajustes de IA en el cliente.
+  assert.equal('ai' + 'ApiKey' in store.getSettings(), false);
+  assert.equal('ai' + 'Provider' in store.getSettings(), false);
   assert.equal(store.getInstance().id, store.getSettingsInternal().activeInstanceId);
   assert.throws(() => store.getInstance('no-existe'));
   fs.rmSync(dir, { recursive: true, force: true });

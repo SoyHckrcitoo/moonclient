@@ -151,7 +151,7 @@ app.whenReady().then(() => {
     }
   }
 
-  // Moon Cosmetics + Moon AI Studio (todo gratis, cero pagos): carga dinámica si existe.
+  // Moon Cosmetics (todo gratis, cero pagos): carga dinámica si existe.
   try {
     const cosmetics = require('./services/cosmetics/index.cjs');
     cosmetics.registerCosmetics({
@@ -162,9 +162,18 @@ app.whenReady().then(() => {
       dataDir, emit,
     });
   } catch (e) {
-    const channels = ['cosmetics:catalog', 'cosmetics:inventory', 'cosmetics:equip', 'cosmetics:unequip', 'cosmetics:favorite', 'cosmetics:presetSave', 'cosmetics:presetApply', 'cosmetics:presetDelete', 'cosmetics:badges', 'cosmetics:aiGenerate', 'cosmetics:aiEdit', 'cosmetics:export', 'cosmetics:import', 'cosmetics:gallery'];
+    const channels = ['cosmetics:catalog', 'cosmetics:inventory', 'cosmetics:equip', 'cosmetics:unequip', 'cosmetics:favorite', 'cosmetics:presetSave', 'cosmetics:presetApply', 'cosmetics:presetDelete', 'cosmetics:badges', 'cosmetics:editOptions', 'cosmetics:export', 'cosmetics:import', 'cosmetics:gallery'];
     for (const ch of channels) {
       handle(ch, () => { throw new Error(`Moon Cosmetics no está disponible en esta build (${e.code === 'MODULE_NOT_FOUND' ? 'módulo aún no incluido' : e.message})`); });
+    }
+  }
+
+  // Buscador de skins NameMC + aplicación directa con la cuenta activa.
+  try {
+    require('./services/skins.cjs').registerSkins({ handle, auth, dataDir });
+  } catch (e) {
+    for (const ch of ['skins:search', 'skins:save', 'skins:apply']) {
+      handle(ch, () => { throw new Error(`Buscador de skins no disponible en esta build (${e.message})`); });
     }
   }
 
