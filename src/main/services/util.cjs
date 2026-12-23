@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const USER_AGENT = 'SoyHckrcitoo/MoonClient/0.1.0 (github.com/SoyHckrcitoo/moonclient)';
+const USER_AGENT = 'SoyHckrcitoo/MoonClient/0.2.0 (github.com/SoyHckrcitoo/moonclient)';
 
 function ensureDir(dir) { fs.mkdirSync(dir, { recursive: true }); return dir; }
 function readJson(file, fallback = null) {

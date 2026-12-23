@@ -21,7 +21,7 @@ sed 's#<manifest #<manifest package="com.soyhckrcitoo.moonclient.bedrock" #' app
   --java "$WORK/gen" \
   -A app/src/main/assets \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 4 --version-name 0.4.0 \
+  --version-code 5 --version-name 0.5.0 \
   "$WORK/res.zip"
 
 find app/src/main/java "$WORK/gen" -name '*.java' > "$WORK/sources.txt"

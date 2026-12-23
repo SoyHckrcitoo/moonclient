@@ -57,15 +57,12 @@ app.whenReady().then(() => {
   const news = new News(store);
   const updater = new Updater(app.getVersion(), emit, {
     downloadDir: path.join(dataDir, 'updates'),
-    launchInstaller: async (file) => {
-      const { spawn } = require('node:child_process');
-      const child = spawn(file, [], { detached: true, stdio: 'ignore' });
-      child.unref();
-      /* Se cierra MoonClient para que el instalador instale encima sin
-         conflictos; los datos de userData no se tocan. */
-      setTimeout(() => app.quit(), 900);
-    },
+    exePath: app.getPath('exe'),
+    isAutoEnabled: () => store.getSettingsInternal().autoUpdate !== false,
   });
+  /* Al cerrar con una actualización descargada, se instala en silencio
+     encima (como Discord); los datos de userData no se tocan. */
+  app.on('before-quit', () => { updater.applyOnQuit(); });
   const resolveInstance = (id) => {
     const inst = store.getInstance(id || undefined);
     if (!inst) throw new Error('No hay ninguna instancia creada');
@@ -124,7 +121,13 @@ app.whenReady().then(() => {
   handle('modules:set', ({ instanceId, config }) => store.setModules(resolveInstance(instanceId).id, config));
   handle('news:list', () => news.list());
   handle('update:check', () => updater.check({ manual: true }));
-  handle('update:install', () => updater.downloadAndLaunch());
+  handle('update:install', async () => {
+    const r = await updater.installAndRestart();
+    /* El instalador silencioso espera a que cerremos y relanza la app. */
+    setTimeout(() => app.quit(), 600);
+    return r;
+  });
+  handle('update:download', () => updater.download());
   handle('backup:create', ({ instanceId }) => store.createBackup(resolveInstance(instanceId).id));
   handle('backup:list', ({ instanceId }) => store.listBackups(resolveInstance(instanceId).id));
   handle('backup:restore', ({ instanceId, file }) => store.restoreBackup(resolveInstance(instanceId).id, file));
@@ -190,7 +193,7 @@ app.whenReady().then(() => {
   }
 
   createWindow();
-  if (store.getSettingsInternal().autoUpdate) updater.check().catch(() => {});
+  updater.loadPending().catch(() => {}).finally(() => updater.startAuto());
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });

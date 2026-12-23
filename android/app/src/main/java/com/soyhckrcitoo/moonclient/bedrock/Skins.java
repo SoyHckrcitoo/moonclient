@@ -36,7 +36,7 @@ import java.util.regex.Pattern;
  * la propia textura PNG, sin renders de terceros.
  */
 final class Skins {
-    private static final String UA = "SoyHckrcitoo/MoonClient-Bedrock/0.4.0";
+    private static final String UA = "SoyHckrcitoo/MoonClient-Bedrock";
     private static long lastRequestAt = 0;
     private static final Pattern ID_RE =
             Pattern.compile("\"id\"\\s*:\\s*\"([0-9a-fA-F]{32})\"");

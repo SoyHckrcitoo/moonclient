@@ -4,7 +4,7 @@
 
 Cliente y launcher premium de Minecraft Java para Windows, con identidad y código propios de SoyHckrcitoo. Todo gratis: sin pagos, sin cosméticos de pago, sin saltarse la autenticación ni las licencias oficiales.
 
-## Qué funciona de verdad (núcleo, v0.1.0)
+## Qué funciona de verdad (núcleo, v0.2.0)
 
 - **Launcher Electron real** (main/preload aislados, renderer sin Node) con instalador NSIS (carpeta a elegir, accesos directos, desinstalador que conserva tus datos) y versión portable.
 - **Versiones oficiales**: manifiesto de Mojang (piston-meta), descarga del cliente, librerías con `rules` por SO/arquitectura, natives, assets y config de logging, todo con **SHA1 verificado**, progreso real por eventos, concurrencia limitada y reintentos. Reparar = re-verificar hashes y re-descargar lo dañado.
@@ -13,7 +13,7 @@ Cliente y launcher premium de Minecraft Java para Windows, con identidad y códi
 - **Lanzamiento real**: classpath y argumentos JVM/juego con los placeholders oficiales, RAM y argumentos JVM configurables, resolución/pantalla completa, modos de rendimiento, logs a archivo y en pantalla, parar el juego. **Sin cuenta Microsoft activa no lanza: no hay modo offline.**
 - **Perfiles/instancias aislados**: Vanilla, PvP, Survival, Hypixel, SkyBlock, Modded, Performance y Personalizado, cada uno con su carpeta (mods, config, saves), CRUD, duplicar y copias de seguridad zip con restauración.
 - **Módulos MoonClient**: configuración en `<instancia>/config/moonclient.json` (45+ módulos con posición/escala/color), editable desde el launcher y desde el juego.
-- **Noticias oficiales** de Minecraft con caché, y **comprobación de actualizaciones** contra GitHub Releases (avisa y abre la release; nunca descarga ni ejecuta instaladores por su cuenta).
+- **Noticias oficiales** de Minecraft con caché, y **actualizaciones automáticas estilo Discord/Lunar**: comprueba al abrir y cada 4 h, descarga la nueva versión en segundo plano verificando tamaño y SHA-256, avisa «Actualización lista» y se instala en silencio encima al reiniciar o al cerrar, sin descargar instaladores a mano ni perder datos.
 - Moon Library (Modrinth + CurseForge) y Moon Cosmetics + buscador de skins NameMC se cargan como módulos dinámicos; si no están en la build, la UI lo dice en vez de fingir.
 
 ## Bloqueos externos reales (no son bugs)

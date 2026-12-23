@@ -759,7 +759,7 @@ public class MainActivity extends Activity {
         if (manual) toast("Buscando actualizaciones…");
         net.execute(() -> {
             try {
-                Updater.Update u = Updater.check();
+                Updater.Update u = Updater.check(this);
                 runOnUiThread(() -> {
                     if (u != null) {
                         pendingUpdate = u;
@@ -770,7 +770,7 @@ public class MainActivity extends Activity {
                         show(section);
                     } else if (manual) {
                         toast("Ya tienes la última versión ("
-                                + Updater.CURRENT + ").");
+                                + Updater.currentVersion(this) + ").");
                     }
                 });
             } catch (Exception e) {
@@ -856,7 +856,7 @@ public class MainActivity extends Activity {
         LinearLayout upd = Ui.card(this);
         upd.addView(Ui.text(this, "Actualizaciones", 18, Ui.TEXT, true));
         upd.addView(Ui.text(this,
-                "Versión instalada: " + Updater.CURRENT + ". MoonClient "
+                "Versión instalada: " + Updater.currentVersion(this) + ". MoonClient "
                 + "comprueba la última release de GitHub al abrir y te "
                 + "avisa aquí dentro. Actualizar instala encima, sin "
                 + "desinstalar ni perder datos. Para eso Android pide "
@@ -883,7 +883,7 @@ public class MainActivity extends Activity {
         icon.setLayoutParams(ilp);
         row.addView(icon);
         LinearLayout texts = Ui.column(this);
-        texts.addView(Ui.text(this, "MoonClient Bedrock 0.4.0", 18, Ui.TEXT, true));
+        texts.addView(Ui.text(this, "MoonClient Bedrock " + Updater.currentVersion(this), 18, Ui.TEXT, true));
         texts.addView(Ui.text(this, "Your Minecraft. Your Universe.",
                 13, Ui.MUTED, false));
         row.addView(texts);

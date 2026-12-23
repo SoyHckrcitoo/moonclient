@@ -21,7 +21,22 @@ import java.util.regex.Pattern;
  * (ver docs/BEDROCK.md) y no debe cambiar nunca.
  */
 final class Updater {
-    static final String CURRENT = "0.4.0";
+    /**
+     * Versión instalada real, leída del paquete (versionName del
+     * manifiesto). Nunca hardcodeada: así el updater compara contra
+     * lo que hay instalado aunque se olvide tocar una constante al
+     * subir de versión.
+     */
+    static String currentVersion(Context ctx) {
+        try {
+            String v = ctx.getPackageManager()
+                    .getPackageInfo(ctx.getPackageName(), 0).versionName;
+            if (v != null && !v.isEmpty()) return v;
+        } catch (Exception ignored) {
+            // sin paquete legible se asume la más antigua
+        }
+        return "0.0.0";
+    }
     private static final String LATEST_URL =
             "https://api.github.com/repos/SoyHckrcitoo/moonclient/releases/latest";
     private static final Pattern ASSET_RE = Pattern.compile(
@@ -77,11 +92,12 @@ final class Updater {
     }
 
     /** Busca actualización. Null si no hay o la red falla. Fuera del hilo UI. */
-    static Update check() throws Exception {
+    static Update check(Context ctx) throws Exception {
+        String current = currentVersion(ctx);
         HttpURLConnection c = (HttpURLConnection) new URL(LATEST_URL)
                 .openConnection();
         c.setRequestProperty("User-Agent",
-                "SoyHckrcitoo/MoonClient-Bedrock/" + CURRENT);
+                "SoyHckrcitoo/MoonClient-Bedrock/" + current);
         c.setRequestProperty("Accept", "application/vnd.github+json");
         c.setConnectTimeout(10000);
         c.setReadTimeout(15000);
@@ -101,7 +117,7 @@ final class Updater {
                     }
                 }
                 return parseLatest(out.toString(StandardCharsets.UTF_8.name()),
-                        CURRENT);
+                        current);
             }
         } finally {
             c.disconnect();
@@ -115,7 +131,7 @@ final class Updater {
         HttpURLConnection c = (HttpURLConnection) new URL(u.downloadUrl)
                 .openConnection();
         c.setRequestProperty("User-Agent",
-                "SoyHckrcitoo/MoonClient-Bedrock/" + CURRENT);
+                "SoyHckrcitoo/MoonClient-Bedrock/" + currentVersion(ctx));
         c.setConnectTimeout(15000);
         c.setReadTimeout(60000);
         c.setInstanceFollowRedirects(true);

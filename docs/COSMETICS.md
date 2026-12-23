@@ -77,16 +77,19 @@ en vivo con SoyHckrcitoo: lookup, textura y PNG válido.
 
 ## Actualizaciones dentro de la app
 
-Al arrancar (ajuste activado por defecto) y con «Buscar actualizaciones»
-en Ajustes/Inicio se consulta la última release de GitHub
-(`SoyHckrcitoo/moonclient`), se compara con la versión instalada y, si
-hay nueva, aparece un aviso dentro de la app con las notas, «Actualizar
-ahora» y «Más tarde». Actualizar descarga el instalador Setup de esa
-release con progreso y lo lanza para instalar **encima, sin desinstalar**
-y conservando los datos de `%APPDATA%/MoonClient`; MoonClient se cierra
-para que el instalador no encuentre archivos en uso. Sin forzar, sin
-telemetría; el error de red al arrancar es silencioso y solo se muestra
-en búsqueda manual.
+Estilo Discord/Lunar: con «Actualizar automáticamente» activado (por
+defecto) comprueba al arrancar y cada 4 horas contra la última release
+de GitHub (`SoyHckrcitoo/moonclient`) y, si hay versión nueva, descarga
+el instalador Setup **en segundo plano** con indicador discreto en la
+cabecera, verificando tamaño y SHA-256 (digest de la API de GitHub o
+hash en las notas) antes de darla por buena; si no cuadra, se descarta.
+Al terminar avisa «Actualización lista» con «Reiniciar y actualizar»
+(instala en silencio NSIS `/S` **encima, sin desinstalar**, conservando
+`%APPDATA%/MoonClient`, y relanza la app) y «Más tarde» (se aplica al
+cerrar la app). Nunca actualiza a una versión igual o menor. En Ajustes:
+interruptor, «Buscar actualizaciones», versión instalada, última
+comprobación y estado. Error de red en automático: silencio; en manual
+se muestra. Sin telemetría.
 
 ## Visibilidad y juego limpio
 
