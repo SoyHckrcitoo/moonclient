@@ -41,6 +41,7 @@ public class ShareProvider extends ContentProvider {
     @Override public String getType(Uri uri) {
         String n = uri.getLastPathSegment();
         if (n != null && n.endsWith(".png")) return "image/png";
+        if (n != null && n.endsWith(".apk")) return "application/vnd.android.package-archive";
         if (n != null && n.endsWith(".mcpack")) return "application/octet-stream";
         if (n != null && n.endsWith(".mcaddon")) return "application/octet-stream";
         if (n != null && n.endsWith(".mcworld")) return "application/octet-stream";

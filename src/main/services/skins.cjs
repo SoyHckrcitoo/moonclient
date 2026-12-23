@@ -1,19 +1,15 @@
 'use strict';
 /**
- * Buscador de skins de NameMC + aplicación directa a la cuenta.
- *
- * - Búsqueda por término: páginas públicas de etiquetas de NameMC
- *   (https://namemc.com/minecraft-skins/tag/<termino>).
- * - Búsqueda por usuario: perfil público (https://namemc.com/profile/<nombre>)
- *   y sus skins; si NameMC no responde, fallback a la API pública de
- *   perfiles de Mojang/Minecraft Services y se dice en el resultado.
- * - Textura: https://namemc.com/texture/<hash>.png, validada como PNG
- *   64x64 o 64x32 antes de usarla.
- * - «Ponérmela directo»: POST oficial a Minecraft Services
- *   (/minecraft/profile/skins, multipart variant+file) con el token de la
- *   cuenta Microsoft activa. Sin cuenta/Client ID aprobado, error claro.
- * Caché en memoria y una petición cada vez: nada de scraping agresivo.
- * Si NameMC bloquea (403/429/captcha), error honesto con enlace a su web.
+ * Buscador de skins que funciona: vía principal OFICIAL Mojang/Minecraft
+ * Services (username -> UUID -> sessionserver -> textura oficial en
+ * textures.minecraft.net), porque NameMC devuelve 403 Cloudflare a
+ * peticiones directas (verificado). NameMC queda como fuente secundaria:
+ * enlace externo «Ver en NameMC», historial si responde y búsqueda por
+ * término solo si responde; si da 403 no rompe nada: se usa la vía
+ * oficial y se dice en una línea. La vista previa se renderiza en local
+ * desde la textura (textureDataUrl), sin depender de render.namemc.com.
+ * «Ponérmela directo»: POST oficial a Minecraft Services con el token de
+ * la cuenta activa. Sin cuenta/Client ID aprobado, error claro + PNG.
  */
 const fs = require('node:fs');
 const path = require('node:path');
@@ -68,38 +64,23 @@ function skinResult(hash, extra = {}) {
     source: extra.source || 'namemc',
     pageUrl: `https://namemc.com/skin/${hash}`,
     textureUrl: `https://namemc.com/texture/${hash}.png`,
-    previewUrl: `https://render.namemc.com/skin/3d/body.png?skin=${hash}&model=big&theta=20&phi=10&time=0&width=300&height=400`,
+    variant: extra.variant || 'classic',
   };
 }
 
-async function searchByTerm(term, fetchImpl) {
-  const slug = String(term).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-  if (!slug) throw new SkinsError('Escribe un término para buscar skins.', 'SIN_TERMINO');
-  const html = await fetchText(`https://namemc.com/minecraft-skins/tag/${encodeURIComponent(slug)}`, fetchImpl);
-  const hashes = parseSkinHashes(html).slice(0, 30);
-  return {
-    results: hashes.map((h) => skinResult(h)),
-    source: 'namemc',
-    note: hashes.length
-      ? 'Resultados de NameMC (namemc.com), skins públicas de la comunidad.'
-      : `NameMC no tiene skins con la etiqueta «${slug}». Prueba con otro término o busca por nombre de usuario.`,
-    attributionUrl: `https://namemc.com/minecraft-skins/tag/${encodeURIComponent(slug)}`,
-  };
-}
+const POPULAR_USERNAMES = ['Notch', 'Dream', 'Technoblade', 'GeorgeNotFound', 'Sapnap', 'BadBoyHalo', 'Skeppy', 'MHF_Steve'];
 
-async function mojangFallback(username, fetchImpl) {
-  // API pública de perfiles: username -> UUID -> textura actual.
+/** Vía oficial: username -> UUID (Minecraft Services) -> sessionserver -> textura. */
+async function officialByUsername(username, fetchImpl) {
+  const name = String(username).trim();
+  let uuid = null; let resolved = name;
   const lookup = await fetchText(
-    `https://api.minecraftservices.com/minecraft/profile/lookup/name/${encodeURIComponent(username)}`, fetchImpl)
-    .catch(() => null);
-  let uuid = null; let name = username;
-  if (lookup) {
-    try { const j = JSON.parse(lookup); uuid = j.id; name = j.name || username; } catch { /* sigue */ }
-  }
+    `https://api.minecraftservices.com/minecraft/profile/lookup/name/${encodeURIComponent(name)}`, fetchImpl).catch(() => null);
+  if (lookup) { try { const j = JSON.parse(lookup); uuid = j.id; resolved = j.name || name; } catch { /* sigue */ } }
   if (!uuid) {
     const legacy = await fetchText(
-      `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(username)}`, fetchImpl).catch(() => null);
-    if (legacy) { try { const j = JSON.parse(legacy); uuid = j.id; name = j.name || username; } catch { /* sigue */ } }
+      `https://api.mojang.com/users/profiles/minecraft/${encodeURIComponent(name)}`, fetchImpl).catch(() => null);
+    if (legacy) { try { const j = JSON.parse(legacy); uuid = j.id; resolved = j.name || name; } catch { /* sigue */ } }
   }
   if (!uuid) return null;
   const profileText = await fetchText(
@@ -108,18 +89,59 @@ async function mojangFallback(username, fetchImpl) {
   try {
     const profile = JSON.parse(profileText);
     const prop = (profile.properties || []).find((p) => p.name === 'textures');
+    if (!prop) return null;
     const textures = JSON.parse(Buffer.from(prop.value, 'base64').toString('utf8'));
     const skin = textures.textures && textures.textures.SKIN;
     if (!skin || !skin.url) return null;
-    const hash = skin.url.split('/').pop();
+    const textureUrl = skin.url.replace('http://', 'https://');
     return {
-      id: hash, name: `Skin actual de ${name}`, username: name, source: 'mojang',
-      pageUrl: `https://namemc.com/profile/${encodeURIComponent(name)}`,
-      textureUrl: skin.url.replace('http://', 'https://'),
-      previewUrl: `https://render.namemc.com/skin/3d/body.png?skin=${hash}&model=${skin.metadata && skin.metadata.model === 'slim' ? 'slim' : 'big'}&theta=20&phi=10&time=0&width=300&height=400`,
+      id: textureUrl.split('/').pop(), name: `Skin actual de ${resolved}`, username: resolved,
+      uuid, source: 'mojang',
+      pageUrl: `https://namemc.com/profile/${encodeURIComponent(resolved)}`,
+      textureUrl,
       variant: skin.metadata && skin.metadata.model === 'slim' ? 'slim' : 'classic',
     };
   } catch { return null; }
+}
+const mojangFallback = officialByUsername;
+
+/** Añade textureDataUrl (PNG validado) para renderizar la vista previa en local. */
+async function withPreviewTextures(results, fetchImpl) {
+  await Promise.all(results.map(async (r) => {
+    try {
+      const buf = await downloadTexture(r.textureUrl, fetchImpl);
+      r.textureDataUrl = `data:image/png;base64,${buf.toString('base64')}`;
+    } catch { r.textureDataUrl = null; }
+  }));
+  return results;
+}
+
+async function searchByTerm(term, fetchImpl) {
+  const slug = String(term).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  if (!slug) throw new SkinsError('Escribe un término para buscar skins.', 'SIN_TERMINO');
+  try {
+    const html = await fetchText(`https://namemc.com/minecraft-skins/tag/${encodeURIComponent(slug)}`, fetchImpl);
+    const hashes = parseSkinHashes(html).slice(0, 24);
+    if (hashes.length) {
+      const results = await withPreviewTextures(hashes.map((h) => skinResult(h)), fetchImpl);
+      return {
+        results, source: 'namemc',
+        note: 'Resultados de NameMC (namemc.com), skins públicas de la comunidad.',
+        attributionUrl: `https://namemc.com/minecraft-skins/tag/${encodeURIComponent(slug)}`,
+      };
+    }
+  } catch { /* NameMC bloquea (403 Cloudflare): se sigue por la vía oficial sin error feo */ }
+  const popular = [];
+  for (const username of POPULAR_USERNAMES) {
+    const found = await officialByUsername(username, fetchImpl).catch(() => null);
+    if (found) popular.push(found);
+  }
+  await withPreviewTextures(popular, fetchImpl);
+  return {
+    results: popular, source: 'mojang',
+    note: 'NameMC no responde a la búsqueda por término, así que estas son skins populares resueltas por la API oficial de Mojang. Para una skin concreta, busca por nombre de jugador.',
+    attributionUrl: `https://namemc.com/minecraft-skins/tag/${encodeURIComponent(slug)}`,
+  };
 }
 
 async function searchByUsername(username, fetchImpl) {
@@ -127,35 +149,36 @@ async function searchByUsername(username, fetchImpl) {
   if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) {
     throw new SkinsError('Ese nombre de usuario no es válido (3-16 letras, números o _).', 'USUARIO_INVALIDO');
   }
+  const official = await officialByUsername(name, fetchImpl).catch(() => null);
+  const results = official ? [official] : [];
+  let namemcOk = false;
   try {
     const html = await fetchText(`https://namemc.com/profile/${encodeURIComponent(name)}`, fetchImpl);
     const hashes = parseSkinHashes(html).slice(0, 12);
-    if (hashes.length) {
-      return {
-        results: hashes.map((h, i) => skinResult(h, {
-          username: name,
-          name: i === 0 ? `Skin actual de ${name}` : `Skin anterior de ${name} (${i})`,
-        })),
-        source: 'namemc',
-        note: `Skins del perfil público de ${name} en NameMC.`,
-        attributionUrl: `https://namemc.com/profile/${encodeURIComponent(name)}`,
-      };
-    }
-  } catch (err) {
-    if (err.code === 'NAMEMC_BLOQUEO') throw err;
-    // Si NameMC no responde, se intenta el fallback y se dice.
-  }
-  const fallback = await mojangFallback(name, fetchImpl);
-  if (fallback) {
+    namemcOk = hashes.length > 0;
+    hashes.forEach((h, i) => {
+      if (official && official.id === h) return;
+      results.push(skinResult(h, {
+        username: name,
+        name: !official && i === 0 ? `Skin actual de ${name}` : `Skin anterior de ${name} (${i + 1})`,
+      }));
+    });
+  } catch { /* 403 de NameMC: la vía oficial ya dio la skin, no se rompe nada */ }
+  if (results.length) {
+    await withPreviewTextures(results, fetchImpl);
     return {
-      results: [fallback], source: 'mojang',
-      note: 'NameMC no devolvió skins para ese usuario; esta es su skin actual según la API pública de perfiles de Mojang.',
+      results, source: official ? 'mojang' : 'namemc',
+      note: official
+        ? (namemcOk
+          ? `Skin actual de ${official.username} por la API oficial de Mojang, con su historial de NameMC.`
+          : `Skin actual de ${official.username} por la API oficial de Mojang. NameMC no responde a peticiones directas, pero puedes ver su perfil con el enlace.`)
+        : `Skins del perfil público de ${name} en NameMC.`,
       attributionUrl: `https://namemc.com/profile/${encodeURIComponent(name)}`,
     };
   }
   return {
-    results: [], source: 'namemc',
-    note: `No se encontró ninguna skin para «${name}». Comprueba que el nombre existe en https://namemc.com/search?q=${encodeURIComponent(name)}`,
+    results: [], source: 'mojang',
+    note: `No se encontró ningún jugador llamado «${name}» en la API oficial de Mojang. Comprueba el nombre o míralo en NameMC.`,
     attributionUrl: `https://namemc.com/search?q=${encodeURIComponent(name)}`,
   };
 }
@@ -244,4 +267,4 @@ function registerSkins(ctx = {}) {
   return {};
 }
 
-module.exports = { registerSkins, SkinsError, parseSkinHashes, searchByTerm, searchByUsername, downloadTexture };
+module.exports = { registerSkins, SkinsError, parseSkinHashes, searchByTerm, searchByUsername, officialByUsername, downloadTexture, POPULAR_USERNAMES };

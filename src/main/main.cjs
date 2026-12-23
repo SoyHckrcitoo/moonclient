@@ -55,7 +55,17 @@ app.whenReady().then(() => {
   const versions = new Versions(store);
   const launcher = new Launcher(store, versions, emit);
   const news = new News(store);
-  const updater = new Updater(app.getVersion(), emit);
+  const updater = new Updater(app.getVersion(), emit, {
+    downloadDir: path.join(dataDir, 'updates'),
+    launchInstaller: async (file) => {
+      const { spawn } = require('node:child_process');
+      const child = spawn(file, [], { detached: true, stdio: 'ignore' });
+      child.unref();
+      /* Se cierra MoonClient para que el instalador instale encima sin
+         conflictos; los datos de userData no se tocan. */
+      setTimeout(() => app.quit(), 900);
+    },
+  });
   const resolveInstance = (id) => {
     const inst = store.getInstance(id || undefined);
     if (!inst) throw new Error('No hay ninguna instancia creada');
@@ -113,6 +123,8 @@ app.whenReady().then(() => {
   handle('modules:get', ({ instanceId }) => store.getModules(resolveInstance(instanceId).id));
   handle('modules:set', ({ instanceId, config }) => store.setModules(resolveInstance(instanceId).id, config));
   handle('news:list', () => news.list());
+  handle('update:check', () => updater.check({ manual: true }));
+  handle('update:install', () => updater.downloadAndLaunch());
   handle('backup:create', ({ instanceId }) => store.createBackup(resolveInstance(instanceId).id));
   handle('backup:list', ({ instanceId }) => store.listBackups(resolveInstance(instanceId).id));
   handle('backup:restore', ({ instanceId, file }) => store.restoreBackup(resolveInstance(instanceId).id, file));

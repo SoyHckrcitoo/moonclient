@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Solo para el buscador de skins de NameMC (y fallback Mojang)
-         cuando el usuario busca. Es el único permiso de la app. -->
+    <!-- Para buscar skins (vía oficial Mojang) y comprobar
+         actualizaciones en GitHub cuando la app abre o tú lo pides. -->
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Para instalar la actualización encima sin desinstalar.
+         Android pide además tu permiso en Ajustes la primera vez;
+         la app lo explica en Ajustes → Actualizaciones. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
 
     <!-- Detectar el Minecraft Bedrock oficial instalado. Sin esto Android 11+

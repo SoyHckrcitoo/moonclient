@@ -212,7 +212,7 @@ test('skins NameMC: parseo, búsqueda por término/usuario y aplicación directa
   const term = await handlers.get('skins:search')({ query: 'dragon', mode: 'term' });
   assert.equal(term.source, 'namemc');
   assert.equal(term.results[0].textureUrl, 'https://namemc.com/texture/aaaabbbbccccdddd.png');
-  assert.match(term.results[0].previewUrl, /render\.namemc\.com/);
+  assert.match(term.results[0].textureDataUrl, /^data:image\/png;base64,/);
 
   const byUser = await handlers.get('skins:search')({ query: 'SoyHckrcitoo', mode: 'username' });
   assert.equal(byUser.results[0].username, 'SoyHckrcitoo');

@@ -32,6 +32,8 @@ function rarityClass(r) {
 }
 function cosSlot(item) { return item.slot || item.category || 'otro'; }
 function cosType(item) {
+  const cat = normTxt(item && item.category);
+  if (COS_CATEGORIES.some(([v]) => v === cat)) return cat;
   const t = normTxt([item && item.slot, item && item.category, item && item.type, item && item.name].join(' '));
   if (/capa|cape/.test(t)) return 'capa';
   if (/ala|wing/.test(t)) return 'alas';
@@ -42,9 +44,14 @@ function cosType(item) {
   if (/bufanda|scarf/.test(t)) return 'bufanda';
   if (/gafa|glasses|lentes/.test(t)) return 'gafas';
   if (/emote|baile|gesto/.test(t)) return 'emote';
-  if (/muerte|death|kill|meme|efecto/.test(t)) return 'estela';
-  if (/mascara|mask/.test(t)) return 'gafas';
-  if (/mochila|backpack/.test(t)) return 'bufanda';
+  if (/muerte|death/.test(t)) return 'muerte';
+  if (/kill/.test(t)) return 'kill';
+  if (/meme/.test(t)) return 'meme';
+  if (/efecto|effect/.test(t)) return 'efecto';
+  if (/mascara|mask/.test(t)) return 'mascara';
+  if (/mochila|backpack/.test(t)) return 'mochila';
+  if (/accesorio|accessory|orbe/.test(t)) return 'accesorio';
+  if (/badge|insignia/.test(t)) return 'badge';
   return 'otro';
 }
 function equippedMap() {
@@ -227,8 +234,7 @@ function cosCardHtml(item) {
   const colors = Array.isArray(item.colors) ? item.colors.filter((c) => /^#[0-9a-f]{3,8}$/i.test(c)) : [];
   return `<div class="card cos-card ${equipped ? 'equipped' : ''} ${cos.previewId === item.id ? 'previewing' : ''}"
       data-cos-card="${esc(item.id)}" tabindex="0" role="button" aria-label="Ver ${esc(item.name)} en el visor">
-    <div class="cos-icon">${item.icon && /^(data:|https:)/.test(item.icon)
-      ? `<img src="${esc(item.icon)}" alt="">` : icon('sparkles')}</div>
+    <div class="cos-icon"><canvas class="cos-thumb" data-cos-thumb="${esc(item.id)}" width="240" height="150" role="img" aria-label="Vista previa de ${esc(item.name)}"></canvas></div>
     <div class="cos-name">${esc(item.name)}</div>
     <div class="cos-desc">${esc(item.description || '')}</div>
     <div class="cos-meta">
@@ -249,8 +255,20 @@ function cosCardHtml(item) {
   </div>`;
 }
 function bindCosCards(body) {
+  $$('[data-cos-thumb]', body).forEach((cv) => {
+    const item = findCosItem(cv.dataset.cosThumb);
+    if (item) drawCosThumb(cv, item);
+  });
   $$('[data-cos-card]', body).forEach((card) => {
-    const preview = () => { cos.previewId = card.dataset.cosCard; drawCosmetics(); };
+    const preview = () => {
+      if (cos.previewId === card.dataset.cosCard) return;
+      cos.previewId = card.dataset.cosCard;
+      updateViewerCaption();
+      $$('[data-cos-card]', body).forEach((c) => c.classList.toggle('previewing', c === card));
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) startViewer();
+    };
+    card.addEventListener('mouseenter', preview);
+    card.addEventListener('focus', preview);
     card.addEventListener('click', (e) => { if (!e.target.closest('button')) preview(); });
     card.addEventListener('keydown', (e) => { if (e.key === 'Enter') preview(); });
   });
@@ -392,7 +410,7 @@ async function drawGallery(body) {
     ${items.length ? `<div class="cos-grid">${items.map((i) => `
       <div class="card cos-card ${isEquipped(i.id) ? 'equipped' : ''} ${cos.previewId === i.id ? 'previewing' : ''}"
           data-cos-card="${esc(i.id)}" tabindex="0" role="button">
-        <div class="cos-icon">${i.icon && /^(data:|https:)/.test(i.icon) ? `<img src="${esc(i.icon)}" alt="">` : icon('wand')}</div>
+        <div class="cos-icon"><canvas class="cos-thumb" data-cos-thumb="${esc(i.id)}" width="240" height="150" role="img" aria-label="Vista previa de ${esc(i.name || i.id)}"></canvas></div>
         <div class="cos-name">${esc(i.name || i.id)}</div>
         <div class="cos-desc">${esc(i.description || i.prompt || '')}</div>
         <div class="cos-meta"><span class="badge rarity ${rarityClass(i.rarity)}">${esc(i.rarity || 'Creación propia')}</span>
@@ -535,9 +553,12 @@ function startViewer() {
     e.preventDefault();
     viewer.zoom = Math.min(2.4, Math.max(0.55, viewer.zoom * (e.deltaY < 0 ? 1.09 : 0.92)));
   };
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const frame = (now) => {
     if (!document.body.contains(canvas) || state.section !== 'cosmetics') { viewer.raf = null; return; }
-    drawViewer(ctx, canvas, now / 1000);
+    if (document.hidden || !canvas.offsetParent) { viewer.raf = requestAnimationFrame(frame); return; }
+    drawViewer(ctx, canvas, reduceMotion ? 1.4 : now / 1000);
+    if (reduceMotion) { viewer.raf = null; return; }
     viewer.raf = requestAnimationFrame(frame);
   };
   viewer.raf = requestAnimationFrame(frame);
@@ -572,7 +593,11 @@ function drawViewer(ctx, canvas, t) {
   if (viewer.autoSpin && !viewer.dragging) viewer.rotY += 0.008;
   const speed = Math.max(0, cos.options.speed);
   const tt = t * speed;
-  const bob = Math.sin(tt * 2) * 0.03;
+  const previewItem = cos.previewId ? findCosItem(cos.previewId) : null;
+  const previewType = previewItem ? cosType(previewItem) : '';
+  let bob = Math.sin(tt * 2) * 0.03;
+  if (previewType === 'emote') bob += Math.abs(Math.sin(tt * 3.4)) * 0.16;
+  if (previewType === 'meme') bob += Math.abs(Math.sin(tt * 3.2)) * 0.08;
   const scale = Math.min(w, h) * 0.30 * viewer.zoom;
   const cx = w / 2, cy = h * 0.54;
   const cosY = Math.cos(viewer.rotY), sinY = Math.sin(viewer.rotY);
@@ -623,7 +648,7 @@ function drawViewer(ctx, canvas, t) {
 
   /* Personaje voxel: pelo negro, cuernos morados, ropa negra con acentos morados */
   const skin = '#d9a066', hair = '#14161c', hoodie = '#1b1e28', accentC = '#9d7bff', pants = '#232733', shoe = '#eef4ff';
-  const swing = Math.sin(tt * 2) * 0.05;
+  const swing = Math.sin(tt * 2) * (previewType === 'emote' ? 0.22 : 0.05);
   box(-0.14, -0.92 + bob, swing, 0.24, 0.72, 0.26, pants);          /* pierna izq */
   box(0.14, -0.92 + bob, -swing, 0.24, 0.72, 0.26, pants);          /* pierna der */
   box(-0.14, -1.24 + bob, swing + 0.03, 0.26, 0.12, 0.34, shoe);
@@ -652,11 +677,12 @@ function drawViewer(ctx, canvas, t) {
   const preview = cos.previewId ? findCosItem(cos.previewId) : null;
   if (preview) shown[cosType(preview)] = preview;
   const particles = [];
+  const texts = [];
   Object.values(shown).forEach((item) =>
-    drawCosmetic3D(item, { box, quad, particles, t: tt, bob, project }));
+    drawCosmetic3D(item, { box, quad, particles, texts, t: tt, bob, project }));
   if (cos.editingId && !shown[cosType(findCosItem(cos.editingId) || {})]) {
     const item = findCosItem(cos.editingId);
-    if (item) drawCosmetic3D(item, { box, quad, particles, t: tt, bob, project });
+    if (item) drawCosmetic3D(item, { box, quad, particles, texts, t: tt, bob, project });
   }
 
   const drawParticles = (list) => list.forEach((p) => {
@@ -679,6 +705,17 @@ function drawViewer(ctx, canvas, t) {
   });
   drawParticles(particles.filter((p) => p.depth >= -0.05));
   ctx.globalAlpha = 1;
+  texts.forEach((tx) => {
+    ctx.font = '700 15px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    const tw = Math.min(w - 24, ctx.measureText(tx.text).width + 26);
+    const bx = w / 2 - tw / 2, by = tx.y;
+    ctx.fillStyle = 'rgba(5,7,13,.82)';
+    ctx.strokeStyle = tx.color; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.roundRect(bx, by, tw, 34, 17); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#eef4ff';
+    ctx.fillText(tx.text, w / 2, by + 22, tw - 18);
+  });
 }
 
 function drawCosmetic3D(item, env) {
@@ -774,6 +811,92 @@ function drawCosmetic3D(item, env) {
         3.6, 0.85);
     }
     box(ox, 1.32 + bob + Math.sin(t * 3) * 0.06 + oy, 0, 0.2 * s, 0.2 * s, 0.2 * s, color, alpha);
+  } else if (type === 'mascara') {
+    box(ox, 0.52 + bob + oy, 0.3, 0.58 * s, 0.5 * s, 0.06, color, alpha);
+    box(ox - 0.14, 0.56 + bob + oy, 0.34, 0.11, 0.07, 0.02, '#0a0e1a', alpha);
+    box(ox + 0.14, 0.56 + bob + oy, 0.34, 0.11, 0.02, 0.02, '#0a0e1a', alpha);
+    box(ox, 0.38 + bob + oy, 0.34, 0.2, 0.04, 0.02, '#0a0e1a', alpha);
+    for (let i = 0; i < Math.round(o.intensity / 14); i++) {
+      glow([ox + Math.sin(t * 3 + i * 2.1) * 0.42, 0.85 + bob + Math.sin(t * 2 + i) * 0.1 + oy, 0.3], 2, 0.7);
+    }
+  } else if (type === 'mochila') {
+    box(ox, -0.12 + bob + oy, -0.36, 0.56 * s, 0.72 * s, 0.3, color, alpha);
+    box(ox, -0.2 + bob + oy, -0.53, 0.34 * s, 0.4 * s, 0.06, shade(color, 1.35), alpha);
+    box(ox - 0.36 * s, -0.05 + bob + oy, -0.36, 0.14, 0.5 * s, 0.24, color, alpha);
+    box(ox + 0.36 * s, -0.05 + bob + oy, -0.36, 0.14, 0.5 * s, 0.24, color, alpha);
+    for (let i = 0; i < Math.round(o.intensity / 10); i++) {
+      glow([ox + Math.sin(i * 2.6) * 0.3, -0.62 - (i % 3) * 0.16 + oy, -0.45], 2.4, 0.55 + 0.35 * Math.sin(t * 5 + i));
+    }
+  } else if (type === 'accesorio') {
+    const a = rot + t * 1.8;
+    const px = ox + Math.cos(a) * 0.85 * s, pz = Math.sin(a) * 0.85 * s;
+    const py = 0.35 + bob + Math.sin(t * 2.6) * 0.12 + oy;
+    box(px, py, pz, 0.26 * s, 0.26 * s, 0.26 * s, color, alpha);
+    for (let i = 1; i <= 8; i++) {
+      const aa = a - i * 0.22;
+      glow([ox + Math.cos(aa) * 0.85 * s, py - i * 0.02, Math.sin(aa) * 0.85 * s], 3 - i * 0.25, 0.8 - i * 0.09);
+    }
+  } else if (type === 'efecto') {
+    const count = Math.round(14 + o.intensity / 1.6);
+    for (let i = 0; i < count; i++) {
+      const ph = (i / count + t * 0.35) % 1;
+      glow([ox + Math.sin(i * 2.7) * 0.4 * s, -1.24 + ph * 0.9 + oy, -0.25 - ph * 1.1 * s],
+        3.6 * (1 - ph * 0.55), (1 - ph) * 0.95);
+    }
+    for (let i = 0; i < 22; i++) {
+      const a = i / 22 * Math.PI * 2;
+      const r = (0.55 + 0.3 * ((t * 0.7) % 1)) * s;
+      glow([ox + Math.cos(a) * r, -1.24 + oy, Math.sin(a) * r], 2.2, 0.8 * (1 - ((t * 0.7) % 1)));
+    }
+  } else if (type === 'badge') {
+    const px = ox - 0.85 * s, py = 0.72 + bob + Math.sin(t * 2) * 0.06 + oy;
+    box(px, py, 0.2, 0.34 * s, 0.4 * s, 0.07, color, alpha);
+    box(px, py, 0.25, 0.2 * s, 0.24 * s, 0.03, '#eef4ff', alpha);
+    for (let i = 0; i < Math.round(o.intensity / 12); i++) {
+      const a = rot + t * 2 + i * 1.3;
+      glow([px + Math.cos(a) * 0.34, py + Math.sin(a) * 0.34, 0.25], 2, 0.75);
+    }
+  } else if (type === 'muerte') {
+    const cycle = (t % 2.6) / 2.6;
+    const count = Math.round(26 + o.intensity / 1.4);
+    for (let i = 0; i < count; i++) {
+      const a = i / count * Math.PI * 2 + i * 0.7;
+      const r = cycle * (0.35 + (i % 7) * 0.14) * s;
+      glow([ox + Math.cos(a) * r, -0.1 + bob + cycle * (0.5 + (i % 5) * 0.22) + oy, Math.sin(a) * r],
+        4.2 * (1 - cycle * 0.6), (1 - cycle) * 0.95);
+    }
+    box(ox, 0.15 + bob + cycle * 0.55 + oy, 0, 0.3 * s, 0.36 * s, 0.08, '#eef4ff', alpha * (1 - cycle * 0.5));
+    const msg = (item.definition && item.definition.message) || item.name;
+    env.texts.push({ text: '☠ ' + msg, color, y: 16 });
+  } else if (type === 'kill') {
+    const vx = ox + 1.05 * s;
+    box(vx, -0.25 + bob + oy, 0.1, 0.42, 0.85, 0.3, '#3a4152', alpha);
+    box(vx, 0.42 + bob + oy, 0.1, 0.4, 0.4, 0.38, '#d9a066', alpha);
+    const cycle = (t % 2.2) / 2.2;
+    const count = Math.round(22 + o.intensity / 1.6);
+    for (let i = 0; i < count; i++) {
+      const a = i / count * Math.PI * 2 + i;
+      const r = cycle * (0.3 + (i % 6) * 0.13) * s;
+      glow([vx + Math.cos(a) * r, 0.1 + bob + cycle * 0.7 + oy, 0.1 + Math.sin(a) * r],
+        4 * (1 - cycle * 0.55), (1 - cycle) * 0.95);
+    }
+    const pulse = 0.16 + Math.sin(t * 6) * 0.03;
+    box(vx, 0.95 + bob + oy, 0.3, pulse * 2.4, pulse * 0.55, 0.04, color, alpha);
+    box(vx, 0.95 + bob + oy, 0.3, pulse * 0.55, pulse * 2.4, 0.04, color, alpha);
+    const msg = (item.definition && item.definition.message) || item.name;
+    env.texts.push({ text: '⚔ ' + msg, color, y: 16 });
+  } else if (type === 'meme') {
+    const bounce = Math.abs(Math.sin(t * 3.2)) * 0.14;
+    box(ox, 1.18 + bob + bounce + oy, 0.15, 0.62 * s, 0.4 * s, 0.06, '#eef4ff', alpha);
+    box(ox - 0.14, 1.24 + bob + bounce + oy, 0.2, 0.08, 0.1, 0.03, '#14161c', alpha);
+    box(ox + 0.14, 1.24 + bob + bounce + oy, 0.2, 0.08, 0.1, 0.03, '#14161c', alpha);
+    box(ox, 1.08 + bob + bounce + oy, 0.2, 0.3, 0.05, 0.03, color, alpha);
+    for (let i = 0; i < Math.round(o.intensity / 9); i++) {
+      const a = rot + t * 2.4 + i * 1.1;
+      glow([ox + Math.cos(a) * 0.7 * s, 0.4 + bob + Math.sin(t * 3 + i) * 0.55 + oy, Math.sin(a) * 0.7 * s], 2.8, 0.8);
+    }
+    const msg = (item.definition && item.definition.text) || item.name;
+    env.texts.push({ text: msg, color, y: 16 });
   } else {
     /* Genérico: gema lunar flotando sobre la cabeza */
     const gy = 1.28 + bob + Math.sin(t * 2.2) * 0.07 + oy, r = 0.17 * s;
@@ -789,4 +912,82 @@ function drawCosmetic3D(item, env) {
       glow([ox + Math.sin(t * 2 + i * 2.2) * 0.4, gy - 0.2 - (i % 4) * 0.16, Math.cos(t * 2 + i) * 0.25], 2, 0.7);
     }
   }
+}
+
+/* Miniatura estática por tarjeta: personaje simple + motivo del tipo,
+   dibujada por canvas desde los parámetros del cosmético (sin imágenes). */
+function drawCosThumb(canvas, item) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const colors = Array.isArray(item.colors) ? item.colors : [];
+  const c0 = /^#[0-9a-f]{6}$/i.test(colors[0] || '') ? colors[0] : '#7cc4ff';
+  const c1 = /^#[0-9a-f]{6}$/i.test(colors[1] || '') ? colors[1] : '#ffffff';
+  const type = cosType(item);
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#04060b'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(238,244,255,.55)';
+  for (let i = 0; i < 22; i++) ctx.fillRect((i * 67.3) % W, (i * 41.7) % (H * 0.7), 1.6, 1.6);
+  const cx = W / 2, ground = H - 18;
+  const rect = (x, y, w, h, fill) => { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); };
+  const dot = (x, y, r, fill, a) => {
+    ctx.globalAlpha = a == null ? 1 : a; ctx.fillStyle = fill;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+  };
+  /* Detrás del personaje */
+  if (type === 'capa') { rect(cx - 24, 42, 48, 78, c0); rect(cx - 24, 42, 48, 10, c1); }
+  if (type === 'alas') {
+    ctx.fillStyle = c0;
+    ctx.beginPath(); ctx.moveTo(cx - 10, 52); ctx.lineTo(cx - 72, 22); ctx.lineTo(cx - 58, 74); ctx.lineTo(cx - 78, 92); ctx.lineTo(cx - 12, 92); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = c1;
+    ctx.beginPath(); ctx.moveTo(cx + 10, 52); ctx.lineTo(cx + 72, 22); ctx.lineTo(cx + 58, 74); ctx.lineTo(cx + 78, 92); ctx.lineTo(cx + 12, 92); ctx.closePath(); ctx.fill();
+  }
+  if (type === 'mochila') { rect(cx - 34, 48, 68, 62, c0); rect(cx - 18, 64, 36, 30, c1); }
+  if (type === 'aura' || type === 'efecto' || type === 'emote') {
+    for (let i = 0; i < 26; i++) {
+      const a = i / 26 * Math.PI * 2;
+      dot(cx + Math.cos(a) * 62, 76 + Math.sin(a) * 52, 2.6, i % 2 ? c0 : c1, 0.55 + (i % 5) * 0.1);
+    }
+  }
+  /* Personaje voxel simple */
+  rect(cx - 17, ground - 34, 14, 34, '#232733'); rect(cx + 3, ground - 34, 14, 34, '#232733');
+  rect(cx - 19, ground - 76, 38, 44, '#1b1e28'); rect(cx - 3, ground - 76, 6, 44, '#9d7bff');
+  rect(cx - 30, ground - 74, 11, 38, '#1b1e28'); rect(cx + 19, ground - 74, 11, 38, '#1b1e28');
+  rect(cx - 16, ground - 108, 32, 32, '#d9a066');
+  rect(cx - 17, ground - 112, 34, 12, '#14161c');
+  rect(cx - 12, ground - 122, 6, 12, '#9d7bff'); rect(cx + 6, ground - 122, 6, 12, '#9d7bff');
+  rect(cx - 9, ground - 94, 5, 7, '#14161c'); rect(cx + 4, ground - 94, 5, 7, '#14161c');
+  /* Encima / al lado según tipo */
+  if (type === 'sombrero') { rect(cx - 26, ground - 116, 52, 7, c0); rect(cx - 16, ground - 140, 32, 26, c0); dot(cx, ground - 128, 5, c1); }
+  if (type === 'mascara') { rect(cx - 17, ground - 106, 34, 26, c0); rect(cx - 10, ground - 96, 7, 5, '#0a0e1a'); rect(cx + 3, ground - 96, 7, 5, '#0a0e1a'); }
+  if (type === 'mascota') {
+    rect(cx + 44, ground - 46, 30, 26, c0); rect(cx + 48, ground - 56, 7, 11, c0); rect(cx + 63, ground - 56, 7, 11, c0);
+    dot(cx + 53, ground - 34, 3, '#14161c'); dot(cx + 66, ground - 34, 3, '#14161c');
+  }
+  if (type === 'accesorio') {
+    dot(cx + 58, 42, 13, c0); dot(cx + 58, 42, 6, c1);
+    for (let i = 0; i < 7; i++) dot(cx + 58 - i * 9, 42 + i * 5, 2.4, c1, 0.85 - i * 0.1);
+  }
+  if (type === 'badge') { dot(cx - 58, 44, 17, c0); dot(cx - 58, 44, 10, c1); dot(cx - 58, 44, 4, c0); }
+  if (type === 'muerte') {
+    for (let i = 0; i < 30; i++) {
+      const a = i / 30 * Math.PI * 2, r = 26 + (i % 6) * 9;
+      dot(cx + Math.cos(a) * r, 72 + Math.sin(a) * r * 0.8, 3, i % 2 ? c0 : c1, 0.9 - (i % 6) * 0.12);
+    }
+    rect(cx - 11, 18, 22, 26, '#eef4ff'); dot(cx - 5, 30, 3.4, '#14161c'); dot(cx + 5, 30, 3.4, '#14161c');
+  }
+  if (type === 'kill') {
+    for (let i = 0; i < 24; i++) {
+      const a = i / 24 * Math.PI * 2, r = 20 + (i % 5) * 8;
+      dot(cx + 66 + Math.cos(a) * r * 0.7, 70 + Math.sin(a) * r, 2.8, i % 2 ? c0 : c1, 0.9 - (i % 5) * 0.13);
+    }
+    rect(cx + 58, 30, 16, 5, c0); rect(cx + 63, 24, 5, 17, c0);
+  }
+  if (type === 'meme') {
+    ctx.fillStyle = '#eef4ff';
+    ctx.beginPath(); ctx.roundRect(cx - 44, 8, 88, 34, 12); ctx.fill();
+    dot(cx - 16, 22, 4, '#14161c'); dot(cx + 16, 22, 4, '#14161c');
+    rect(cx - 16, 32, 32, 4, c0);
+  }
+  ctx.strokeStyle = 'rgba(124,196,255,.35)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.ellipse(cx, ground + 4, 62, 10, 0, 0, Math.PI * 2); ctx.stroke();
 }

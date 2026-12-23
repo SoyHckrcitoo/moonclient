@@ -21,7 +21,7 @@ sed 's#<manifest #<manifest package="com.soyhckrcitoo.moonclient.bedrock" #' app
   --java "$WORK/gen" \
   -A app/src/main/assets \
   --min-sdk-version 26 --target-sdk-version 34 \
-  --version-code 3 --version-name 0.3.0 \
+  --version-code 4 --version-name 0.4.0 \
   "$WORK/res.zip"
 
 find app/src/main/java "$WORK/gen" -name '*.java' > "$WORK/sources.txt"
@@ -36,8 +36,16 @@ zip -q unsigned.apk -j dex/classes.dex
 cd - >/dev/null
 "$BT/zipalign" -f 4 "$WORK/unsigned.apk" "$WORK/aligned.apk"
 
-KEYSTORE="$WORK/debug.keystore"
+# FIRMA PERSISTENTE: siempre la misma clave que v0.3 (digest
+# a8612602...). Si cambia, Android obliga a desinstalar para
+# actualizar. La clave vive FUERA de build/ y fuera del repo
+# público (nunca en el ZIP de código): respaldo en
+# ~/workspace/tools/moonclient-signing/ y en hidden_files del goal.
+KEYSTORE="${MOONCLIENT_KEYSTORE:-$HOME/workspace/tools/moonclient-signing/debug.keystore}"
+mkdir -p "$(dirname "$KEYSTORE")"
 if [ ! -f "$KEYSTORE" ]; then
+  echo "AVISO: no existe la clave persistente; se genera una nueva y" >&2
+  echo "las actualizaciones encima dejarán de funcionar." >&2
   "$JAVA_HOME/bin/keytool" -genkeypair -keystore "$KEYSTORE" \
     -storepass android -keypass android -alias androiddebugkey \
     -keyalg RSA -keysize 2048 -validity 10000 \

@@ -26,6 +26,14 @@ originales de MoonClient, sin imágenes ni personajes con copyright).
 - Al **equipar** un item se pinta su textura PNG bajo demanda con el
   encoder propio y se escribe `config/moonclient-cosmetics.json` en la
   instancia (+ textura en `config/cosmetics/`).
+- **Preview de cada cosmético**: miniatura estática por tarjeta y visor
+  animado (hover/clic) con personaje voxel y el cosmético dibujado según
+  su tipo y parámetros: aura orbitando, capa ondeando, alas batiendo,
+  sombrero/máscara/mochila, mascota flotando, accesorio en órbita,
+  efecto, emote con movimiento, badge, muerte con explosión y mensaje,
+  kill con marcador y mensaje, meme con bocadillo y frase. Solo se anima
+  el visor visible, se pausa oculto y respeta `prefers-reduced-motion`.
+  Sin IA ni imágenes externas.
 - Animaciones de muerte y efectos de kill llevan definición completa
   (partículas, sonido, mensaje, duración, cámara/marcador) para el mod en
   juego. Estado honesto: configuración lista, **render en partida
@@ -44,19 +52,41 @@ originales de MoonClient, sin imágenes ni personajes con copyright).
   con derechos de terceros) + validación de textura. No es un clasificador
   visual; la galería pública necesitará moderación en servidor.
 
-## Buscador de skins NameMC (Perfil)
+## Buscador de skins (Perfil): API oficial primero, NameMC secundario
 
-- Buscar por **usuario** (perfil público de NameMC y sus skins) o por
-  **término** (etiquetas públicas de NameMC), con vista previa renderizada
-  y enlace/atribución a NameMC. Caché y ritmo de peticiones razonable;
-  si NameMC bloquea, error honesto con enlace a su web.
-- Si NameMC no devuelve skins de un usuario, fallback a la API pública de
-  perfiles de Mojang para su skin actual, diciéndolo en la UI.
+NameMC devuelve 403 Cloudflare a peticiones directas (verificado el
+2026-12-23), así que la vía principal es la **oficial de
+Mojang/Minecraft Services**: nombre de jugador → UUID
+(`api.minecraftservices.com/minecraft/profile/lookup/name/<nombre>`) →
+sessionserver → textura oficial en `textures.minecraft.net`. Verificado
+en vivo con SoyHckrcitoo: lookup, textura y PNG válido.
+
+- **Vista previa local**: frente y espalda renderizados en canvas desde
+  la textura descargada y validada; sin depender de render.namemc.com.
+- **NameMC secundario**: enlace externo «Ver en NameMC», historial si
+  responde y búsqueda por término solo si responde. Si da 403 no rompe
+  nada ni muestra error feo: se usa la vía oficial y se dice en una
+  línea. Por término sin respuesta de NameMC se ofrecen skins populares
+  precargadas por username, resueltas por la vía oficial, sugiriendo
+  buscar por nombre de jugador.
 - **«Ponérmela directo»**: descarga la textura, la valida (PNG 64×64 o
   64×32) y la sube con la API oficial de Minecraft Services
   (`POST /minecraft/profile/skins`) usando el token de la cuenta Microsoft
   activa. Sin cuenta activa o sin Client ID aprobado por Mojang, error
   claro y opción de guardar el PNG.
+
+## Actualizaciones dentro de la app
+
+Al arrancar (ajuste activado por defecto) y con «Buscar actualizaciones»
+en Ajustes/Inicio se consulta la última release de GitHub
+(`SoyHckrcitoo/moonclient`), se compara con la versión instalada y, si
+hay nueva, aparece un aviso dentro de la app con las notas, «Actualizar
+ahora» y «Más tarde». Actualizar descarga el instalador Setup de esa
+release con progreso y lo lanza para instalar **encima, sin desinstalar**
+y conservando los datos de `%APPDATA%/MoonClient`; MoonClient se cierra
+para que el instalador no encuentre archivos en uso. Sin forzar, sin
+telemetría; el error de red al arrancar es silencioso y solo se muestra
+en búsqueda manual.
 
 ## Visibilidad y juego limpio
 

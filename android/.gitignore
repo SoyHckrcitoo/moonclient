@@ -3,3 +3,6 @@ local.properties
 app/build/
 build/
 *.iml
+*.keystore
+*.jks
+signing/

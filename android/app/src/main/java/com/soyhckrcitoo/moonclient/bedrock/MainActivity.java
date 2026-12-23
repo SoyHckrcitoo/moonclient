@@ -1,12 +1,15 @@
 package com.soyhckrcitoo.moonclient.bedrock;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,7 +28,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 
 /**
- * MoonClient Bedrock v0.3: módulos integrados como en Java, por las vías
+ * MoonClient Bedrock v0.4: módulos integrados como en Java, por las vías
  * oficiales del juego (behavior pack con Script API + resource pack con
  * JSON UI). Sin ventana externa y sin inyección. Exige el Minecraft
  * Bedrock oficial de Google Play; no lo incluye ni lo modifica. Gratis.
@@ -37,6 +40,9 @@ public class MainActivity extends Activity {
     private LinearLayout actionBar;
     private ScrollView scroll;
     private String section = "inicio";
+    private Updater.Update pendingUpdate;
+    private boolean updateDismissed;
+    private static boolean updateCheckedThisProcess;
     private static final int REQ_IMPORT = 41;
 
     private static final String[][] NAV = {
@@ -74,7 +80,7 @@ public class MainActivity extends Activity {
                 13, Ui.MUTED, false));
         header.addView(titles, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        header.addView(Ui.chip(this, "v0.3", Ui.ACCENT));
+        header.addView(Ui.chip(this, "v0.4", Ui.ACCENT));
         root.addView(header);
 
         scroll = new ScrollView(this);
@@ -98,6 +104,7 @@ public class MainActivity extends Activity {
 
         setContentView(root);
         show("inicio");
+        checkForUpdates(false);
     }
 
     @Override
@@ -174,6 +181,25 @@ public class MainActivity extends Activity {
 
     // ---------- Inicio ----------
     private void showHome() {
+        if (pendingUpdate != null && !updateDismissed) {
+            LinearLayout upd = Ui.card(this);
+            upd.addView(Ui.chip(this, "Actualización disponible", Ui.GOOD));
+            upd.addView(Ui.text(this, "MoonClient Bedrock "
+                    + pendingUpdate.version, 18, Ui.TEXT, true));
+            upd.addView(Ui.text(this,
+                    "Se instala encima de esta versión, sin desinstalar "
+                    + "ni perder tus datos.", 14, Ui.MUTED, false));
+            Button now = Ui.button(this, "Actualizar ahora", true);
+            now.setOnClickListener(v -> downloadAndInstall(pendingUpdate));
+            upd.addView(now);
+            Button later = Ui.button(this, "Más tarde", false);
+            later.setOnClickListener(v -> {
+                updateDismissed = true;
+                show(section);
+            });
+            upd.addView(later);
+            content.addView(upd);
+        }
         MinecraftCheck.Status st = MinecraftCheck.status(this);
         content.addView(Ui.title(this, "Tu cliente,\ndentro del juego."));
         content.addView(Ui.spacer(this, 6));
@@ -434,7 +460,8 @@ public class MainActivity extends Activity {
         content.addView(Ui.spacer(this, 6));
         content.addView(Ui.text(this,
                 "35.000 cosméticos gratis: 2.500 de cada tipo, con memes y "
-                + "animaciones de muerte y de kill. Equipa uno por tipo y "
+                + "animaciones de muerte y de kill. Toca un cosmético para "
+                + "ver su vista previa animada, equipa uno por tipo y "
                 + "genera el pack: se ven dentro del juego en mundos con el "
                 + "pack activado.", 15, Ui.MUTED, false));
         content.addView(Ui.spacer(this, 14));
@@ -443,79 +470,77 @@ public class MainActivity extends Activity {
         setPrimaryAction("Generar e instalar pack", v -> installAddon());
     }
 
+
     private void showSkinSearch() {
         LinearLayout card = Ui.card(this);
-        card.addView(Ui.text(this, "Buscador de skins NameMC", 18, Ui.TEXT, true));
+        card.addView(Ui.text(this, "Buscador de skins", 18, Ui.TEXT, true));
         card.addView(Ui.text(this,
-                "Busca por usuario o término en NameMC y ponte la skin "
-                + "directo: MoonClient la descarga y se la pasa a Minecraft "
-                + "para equiparla como skin clásica en el vestidor (Bedrock "
-                + "no deja equiparla sin pasar por el juego).",
+                "Busca por nombre de usuario y ponte la skin directo. "
+                + "MoonClient la trae por la vía oficial de Mojang y se la "
+                + "pasa a Minecraft para equiparla como skin clásica en el "
+                + "vestidor (Bedrock no deja equiparla sin pasar por el "
+                + "juego). NameMC bloquea la búsqueda directa (403), así "
+                + "que queda como enlace para mirarlas allí.",
                 14, Ui.MUTED, false));
-        EditText query = Ui.field(this, "Usuario o término, ej. SoyHckrcitoo",
+        EditText query = Ui.field(this, "Usuario, ej. SoyHckrcitoo",
                 prefs.getString("skin_query", ""));
         card.addView(query);
         LinearLayout results = Ui.column(this);
-        Button search = Ui.button(this, "Buscar en NameMC", true);
+        Button search = Ui.button(this, "Buscar skin", true);
         search.setOnClickListener(v -> {
             String q = query.getText().toString().trim();
             prefs.setString("skin_query", q);
             results.removeAllViews();
-            results.addView(Ui.text(this, "Buscando en NameMC…",
+            results.addView(Ui.text(this, "Buscando vía oficial de Mojang…",
                     14, Ui.MUTED, false));
             net.execute(() -> {
-                NameMc.SearchOutcome outcome = NameMc.search(this, q);
+                Skins.SearchOutcome outcome = Skins.search(q);
                 runOnUiThread(() -> renderSkinResults(results, outcome, q));
             });
         });
         card.addView(search);
+        Button popular = Ui.button(this, "Ver skins populares", false);
+        popular.setOnClickListener(v -> {
+            results.removeAllViews();
+            results.addView(Ui.text(this, "Cargando populares…",
+                    14, Ui.MUTED, false));
+            net.execute(() -> {
+                Skins.SearchOutcome outcome = Skins.search("");
+                runOnUiThread(() -> renderSkinResults(results, outcome, ""));
+            });
+        });
+        card.addView(popular);
         card.addView(results);
         content.addView(card);
     }
 
     private void renderSkinResults(LinearLayout results,
-                                   NameMc.SearchOutcome outcome, String q) {
+                                   Skins.SearchOutcome outcome, String q) {
         results.removeAllViews();
+        if (outcome.note != null) {
+            results.addView(Ui.text(this, outcome.note, 13, Ui.FAINT, false));
+        }
         if (outcome.results.isEmpty()) {
             results.addView(Ui.text(this,
-                    (outcome.error == null ? "Sin resultados." : outcome.error)
-                    + " Puedes buscarla en namemc.com y volver a intentarlo.",
+                    outcome.error == null ? "Sin resultados." : outcome.error,
                     14, Ui.WARN, false));
-            Button open = Ui.button(this, "Abrir NameMC en el navegador", false);
-            open.setOnClickListener(v -> {
-                try {
-                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
-                            "https://namemc.com/search?q="
-                            + java.net.URLEncoder.encode(q, "UTF-8"))));
-                } catch (Exception e) {
-                    toast("No se pudo abrir el navegador.");
-                }
-            });
-            results.addView(open);
-            return;
         }
-        if (outcome.usedFallback) {
-            results.addView(Ui.chip(this,
-                    "NameMC no respondió: resultado vía Mojang (fallback)",
-                    Ui.WARN));
-        }
-        for (NameMc.SkinResult r : outcome.results) {
+        for (Skins.SkinResult r : outcome.results) {
             LinearLayout rowCard = Ui.card(this);
             LinearLayout row = Ui.row(this);
             ImageView preview = new ImageView(this);
-            int ps = Ui.dp(this, 64);
             LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
-                    ps, Ui.dp(this, 86));
+                    Ui.dp(this, 64), Ui.dp(this, 128));
             plp.rightMargin = Ui.dp(this, 12);
             preview.setLayoutParams(plp);
             preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
             row.addView(preview);
             net.execute(() -> {
-                Bitmap bmp = NameMc.preview(this, r);
+                Bitmap bmp = Skins.preview(this, r);
                 if (bmp != null) runOnUiThread(() -> preview.setImageBitmap(bmp));
             });
             LinearLayout texts = Ui.column(this);
-            texts.addView(Ui.text(this, r.title, 15, Ui.TEXT, true));
+            texts.addView(Ui.text(this, r.username, 16, Ui.TEXT, true));
             texts.addView(Ui.chip(this, r.source, Ui.ACCENT));
             row.addView(texts, new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
@@ -523,20 +548,31 @@ public class MainActivity extends Activity {
             Button put = Ui.button(this, "Ponérmela directo", true);
             put.setOnClickListener(v -> putSkinOn(r));
             rowCard.addView(put);
+            Button inNameMc = Ui.button(this, "Ver en NameMC", false);
+            inNameMc.setOnClickListener(v -> {
+                try {
+                    startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                            "https://namemc.com/search?q="
+                            + java.net.URLEncoder.encode(r.username, "UTF-8"))));
+                } catch (Exception e) {
+                    toast("No se pudo abrir el navegador.");
+                }
+            });
+            rowCard.addView(inNameMc);
             results.addView(rowCard);
         }
     }
 
-    private void putSkinOn(NameMc.SkinResult r) {
+    private void putSkinOn(Skins.SkinResult r) {
         if (!MinecraftCheck.status(this).installed) {
             toast("Instala primero Minecraft Bedrock oficial desde Google Play.");
             MinecraftCheck.openPlayStore(this);
             return;
         }
-        toast("Descargando skin…");
+        toast("Descargando skin de " + r.username + "…");
         net.execute(() -> {
             try {
-                File png = NameMc.downloadSkin(this, r);
+                File png = Skins.downloadSkin(this, r);
                 File out = new File(ShareProvider.shareDir(this),
                         "moonclient-skin.png");
                 try (InputStream in = new java.io.FileInputStream(png);
@@ -625,16 +661,12 @@ public class MainActivity extends Activity {
             final int index = i;
             LinearLayout card = Ui.card(this);
             LinearLayout row = Ui.row(this);
-            View dot = new View(this);
-            GradientDrawable g = new GradientDrawable();
-            g.setColor(Cosmetics.color(cosType, i));
-            g.setCornerRadius(Ui.dp(this, 12));
-            dot.setBackground(g);
-            int ds = Ui.dp(this, 40);
+            PreviewView thumb = new PreviewView(this, cosType, i, false);
+            int ds = Ui.dp(this, 64);
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(ds, ds);
             dlp.rightMargin = Ui.dp(this, 12);
-            dot.setLayoutParams(dlp);
-            row.addView(dot);
+            thumb.setLayoutParams(dlp);
+            row.addView(thumb);
             LinearLayout texts = Ui.column(this);
             texts.addView(Ui.text(this, Cosmetics.name(cosType, i),
                     15, Ui.TEXT, true));
@@ -659,6 +691,7 @@ public class MainActivity extends Activity {
                 show("cosmeticos");
             });
             card.addView(equip);
+            card.setOnClickListener(v -> showCosmeticPreview(cosType, index));
             content.addView(card);
         }
         content.addView(Ui.text(this,
@@ -673,6 +706,128 @@ public class MainActivity extends Activity {
             });
             content.addView(more);
         }
+    }
+
+
+    /** Vista previa animada del cosmético, con equipar desde ahí. */
+    private void showCosmeticPreview(int type, int index) {
+        LinearLayout box = Ui.column(this);
+        int pad = Ui.dp(this, 20);
+        box.setPadding(pad, pad, pad, Ui.dp(this, 8));
+        box.setBackgroundColor(Ui.BG_SOFT);
+        PreviewView preview = new PreviewView(this, type, index, true);
+        LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 320));
+        preview.setLayoutParams(plp);
+        box.addView(preview);
+        box.addView(Ui.text(this, Cosmetics.name(type, index),
+                20, Ui.TEXT, true));
+        LinearLayout chipRow = Ui.row(this);
+        chipRow.addView(Ui.chip(this, Cosmetics.TYPE_NAMES[type], Ui.ACCENT));
+        chipRow.addView(Ui.chip(this, Cosmetics.rarity(index),
+                Cosmetics.rarityColor(Cosmetics.rarity(index))));
+        chipRow.addView(Ui.chip(this, "#" + (index + 1), Ui.FAINT));
+        chipRow.addView(Ui.chip(this, "Gratis", Ui.GOOD));
+        box.addView(chipRow);
+        box.addView(Ui.spacer(this, 8));
+        box.addView(Ui.text(this, Cosmetics.TYPE_HOW[type]
+                + ". Vista previa orientativa: en el juego se ve con "
+                + "partículas, sonidos y mensajes de la Script API en "
+                + "mundos con el pack activado.", 14, Ui.MUTED, false));
+        boolean isEquipped = Cosmetics.equipped(prefs, type) == index;
+        AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(box)
+                .setPositiveButton(isEquipped ? "Quitar" : "Equipar",
+                        (d, w) -> {
+                            Cosmetics.equip(prefs, type,
+                                    isEquipped ? -1 : index);
+                            toast(isEquipped ? "Cosmético quitado."
+                                    : Cosmetics.name(type, index)
+                                    + " equipado. Genera el pack para "
+                                    + "verlo en el juego.");
+                            show("cosmeticos");
+                        })
+                .setNegativeButton("Cerrar", null)
+                .create();
+        dialog.show();
+    }
+
+    // ---------- Actualizaciones dentro de la app ----------
+    private void checkForUpdates(boolean manual) {
+        if (!manual && updateCheckedThisProcess) return;
+        updateCheckedThisProcess = true;
+        if (manual) toast("Buscando actualizaciones…");
+        net.execute(() -> {
+            try {
+                Updater.Update u = Updater.check();
+                runOnUiThread(() -> {
+                    if (u != null) {
+                        pendingUpdate = u;
+                        updateDismissed = false;
+                        if (manual) {
+                            toast("Hay una versión nueva: " + u.version);
+                        }
+                        show(section);
+                    } else if (manual) {
+                        toast("Ya tienes la última versión ("
+                                + Updater.CURRENT + ").");
+                    }
+                });
+            } catch (Exception e) {
+                // Al abrir, silencio si no hay red; manual avisa.
+                if (manual) {
+                    runOnUiThread(() -> toast(
+                            "No se pudo buscar actualizaciones: "
+                            + e.getMessage()));
+                }
+            }
+        });
+    }
+
+    private void downloadAndInstall(Updater.Update u) {
+        if (u == null) return;
+        if (Build.VERSION.SDK_INT >= 26
+                && !getPackageManager().canRequestPackageInstalls()) {
+            toast("Permite instalar apps de MoonClient para actualizar "
+                    + "encima sin desinstalar.");
+            try {
+                startActivity(new Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName())));
+            } catch (Exception e) {
+                toast("Abre Ajustes → Apps → MoonClient → Instalar apps "
+                        + "desconocidas y actívalo.");
+            }
+            return;
+        }
+        toast("Descargando MoonClient " + u.version + "…");
+        net.execute(() -> {
+            try {
+                File apk = Updater.download(this, u, pct -> {
+                    if (pct == 50 || pct == 100) {
+                        runOnUiThread(() -> toast("Descargando… " + pct + "%"));
+                    }
+                });
+                runOnUiThread(() -> {
+                    Uri uri = ShareProvider.uriFor(apk.getName());
+                    Intent i = new Intent(Intent.ACTION_VIEW);
+                    i.setDataAndType(uri,
+                            "application/vnd.android.package-archive");
+                    i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try {
+                        startActivity(i);
+                        toast("Instalando encima: tus datos se quedan.");
+                    } catch (Exception e) {
+                        toast("No se pudo abrir el instalador: "
+                                + e.getMessage());
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> toast("No se pudo descargar la "
+                        + "actualización: " + e.getMessage()));
+            }
+        });
     }
 
     // ---------- Ajustes ----------
@@ -698,6 +853,26 @@ public class MainActivity extends Activity {
         modules.addView(reset);
         content.addView(modules);
 
+        LinearLayout upd = Ui.card(this);
+        upd.addView(Ui.text(this, "Actualizaciones", 18, Ui.TEXT, true));
+        upd.addView(Ui.text(this,
+                "Versión instalada: " + Updater.CURRENT + ". MoonClient "
+                + "comprueba la última release de GitHub al abrir y te "
+                + "avisa aquí dentro. Actualizar instala encima, sin "
+                + "desinstalar ni perder datos. Para eso Android pide "
+                + "permiso de instalar apps de MoonClient la primera vez.",
+                14, Ui.MUTED, false));
+        Button checkBtn = Ui.button(this, "Buscar actualizaciones", false);
+        checkBtn.setOnClickListener(v -> checkForUpdates(true));
+        upd.addView(checkBtn);
+        if (pendingUpdate != null) {
+            Button now = Ui.button(this,
+                    "Actualizar ahora a " + pendingUpdate.version, true);
+            now.setOnClickListener(v -> downloadAndInstall(pendingUpdate));
+            upd.addView(now);
+        }
+        content.addView(upd);
+
         LinearLayout about = Ui.card(this);
         LinearLayout row = Ui.row(this);
         ImageView icon = new ImageView(this);
@@ -708,7 +883,7 @@ public class MainActivity extends Activity {
         icon.setLayoutParams(ilp);
         row.addView(icon);
         LinearLayout texts = Ui.column(this);
-        texts.addView(Ui.text(this, "MoonClient Bedrock 0.3.0", 18, Ui.TEXT, true));
+        texts.addView(Ui.text(this, "MoonClient Bedrock 0.4.0", 18, Ui.TEXT, true));
         texts.addView(Ui.text(this, "Your Minecraft. Your Universe.",
                 13, Ui.MUTED, false));
         row.addView(texts);
@@ -719,8 +894,9 @@ public class MainActivity extends Activity {
                 + "(packs y Script API). Requiere Minecraft Bedrock oficial de "
                 + "Google Play: no incluye el juego, no lo modifica y no inyecta "
                 + "código. Sin cuentas, sin anuncios y sin pagos. Solo usa "
-                + "internet para el buscador de skins de NameMC cuando tú "
-                + "buscas; el resto queda en tu teléfono.", 14, Ui.MUTED, false));
+                + "internet para buscar skins y actualizaciones cuando "
+                + "tú lo pides o al abrir; el resto queda en tu teléfono.",
+                14, Ui.MUTED, false));
         content.addView(about);
         setPrimaryAction("Generar e instalar pack", v -> installAddon());
     }

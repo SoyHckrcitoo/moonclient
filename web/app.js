@@ -15,7 +15,7 @@
     },
     android: {
       name: "Android",
-      url: RELEASE + "/download/v0.1.0/MoonClient-Bedrock-0.3.0.apk",
+      url: RELEASE + "/download/v0.1.0/MoonClient-Bedrock-0.4.0.apk",
       label: "Descargar APK para Android",
       eyebrow: "MoonClient Bedrock · Android · Requiere Minecraft de Google Play",
       lead: "Estás en Android: MoonClient Bedrock es la versión pequeña para tu teléfono, con módulos integrados dentro del juego mediante packs oficiales, HUD en pantalla, 35.000 cosméticos y buscador de skins NameMC. Exige Minecraft Bedrock oficial instalado desde Google Play y mejorará poco a poco.",
@@ -239,4 +239,55 @@
     var st = document.getElementById("demo-skin-status");
     if (st) st.textContent = q && q.value ? "Demo: en la app real buscaría «" + q.value + "» en NameMC y podrías ponértela directo." : "Escribe un usuario y en la app real se busca en NameMC al momento.";
   });
+})();
+
+// Preview animado de cosméticos en la demo
+(function () {
+  "use strict";
+  var canvas = document.getElementById("demo-cos-preview");
+  if (!canvas) return;
+  var ctx = canvas.getContext("2d");
+  var current = { name: "Aura Lunar", color: "#f5c451", kind: "aura" };
+  var kinds = { "Aura Lunar": "aura", "Muerte Meme": "muerte", "Kill Explosiva": "kill", "Badge Founder": "badge" };
+  document.querySelectorAll("#demo-cosmetics .cos-item").forEach(function (el) {
+    el.style.cursor = "pointer";
+    el.addEventListener("click", function () {
+      var name = el.querySelector("strong").textContent;
+      var color = el.querySelector("small").style.color || "#8fc1ff";
+      current = { name: name, color: color, kind: kinds[name] || "aura" };
+      document.getElementById("demo-cos-name").textContent = "Preview: " + name;
+    });
+  });
+  function frame(t) {
+    ctx.clearRect(0, 0, 300, 190);
+    var cx = 150, cy = 96, bob = Math.sin(t / 420) * 4;
+    // personaje voxel simple
+    ctx.fillStyle = "#f2c9a4"; ctx.fillRect(cx - 17, cy - 58 + bob, 34, 34);
+    ctx.fillStyle = "#14100e"; ctx.fillRect(cx - 17, cy - 58 + bob, 34, 12);
+    ctx.fillStyle = "#1b2340"; ctx.fillRect(cx - 21, cy - 22 + bob, 42, 52);
+    ctx.fillStyle = "#8fc1ff"; ctx.fillRect(cx - 10, cy - 38 + bob, 6, 6); ctx.fillRect(cx + 5, cy - 38 + bob, 6, 6);
+    ctx.fillStyle = current.color;
+    if (current.kind === "aura" || current.kind === "kill") {
+      for (var i = 0; i < 26; i++) {
+        var a = t / 700 + i * 2.4, r = 52 + Math.sin(t / 300 + i) * 10;
+        ctx.globalAlpha = 0.35 + 0.6 * Math.abs(Math.sin(t / 500 + i));
+        ctx.beginPath(); ctx.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.55, 3, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      if (current.kind === "kill") { ctx.font = "bold 15px system-ui"; ctx.textAlign = "center"; ctx.fillText("¡KILL!", cx, 28); }
+    } else if (current.kind === "muerte") {
+      for (var j = 0; j < 34; j++) {
+        var p = ((t / 900) + j / 34) % 1, ang = j * 2.399;
+        ctx.globalAlpha = 1 - p;
+        ctx.beginPath(); ctx.arc(cx + Math.cos(ang) * p * 95, cy + Math.sin(ang) * p * 70 - p * 26, 4 * (1 - p) + 1, 0, 6.2832); ctx.fill();
+      }
+      ctx.globalAlpha = 1; ctx.font = "bold 15px system-ui"; ctx.textAlign = "center"; ctx.fillText("F en el chat", cx, 28);
+    } else {
+      ctx.beginPath(); ctx.arc(cx + 44, cy - 52 + bob, 17, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = "#0a0f1c"; ctx.font = "bold 16px system-ui"; ctx.textAlign = "center";
+      ctx.fillText("★", cx + 44, cy - 46 + bob);
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
 })();

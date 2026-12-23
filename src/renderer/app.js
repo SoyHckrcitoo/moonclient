@@ -227,6 +227,68 @@ function addLog(line, cls) {
   if (state.section === 'logs') renderLogBox();
 }
 
+/* ---------- Actualizaciones dentro de la app ---------- */
+function updateStatusText(u) {
+  if (!u) return 'Sin comprobar';
+  if (typeof u === 'string') return u;
+  if (u.state === 'actualizacion-disponible') return `Nueva versión ${u.latestVersion} disponible (tienes ${u.currentVersion})`;
+  if (u.state === 'actualizado') return `Estás en la última versión (${u.currentVersion})`;
+  if (u.state === 'descargando') return `Descargando actualización… ${u.progress || 0}%`;
+  if (u.state === 'instalando') return 'Instalador listo: se abrirá para instalar encima sin borrar tus datos';
+  if (u.state === 'error' || u.state === 'sin-releases') return u.detail || 'No se pudo comprobar';
+  return u.message || u.state || 'Sin comprobar';
+}
+function showUpdateBanner(u) {
+  let banner = $('#update-banner');
+  if (!u || u.state !== 'actualizacion-disponible' || state.updateDismissed === u.latestVersion) {
+    if (banner) banner.remove();
+    return;
+  }
+  if (!banner) {
+    banner = document.createElement('div');
+    banner.id = 'update-banner';
+    banner.className = 'update-banner';
+    banner.setAttribute('role', 'status');
+    document.body.appendChild(banner);
+  }
+  banner.innerHTML = `
+    <div class="update-banner-text">
+      <strong>${icon('download')} Nueva versión de MoonClient: ${esc(u.latestVersion)}</strong>
+      <span>Tienes la ${esc(u.currentVersion)}. Se instala encima, sin desinstalar y conservando tus datos.</span>
+      ${u.notes ? `<details><summary>Notas de la versión</summary><pre>${esc(u.notes)}</pre></details>` : ''}
+      <div class="update-progress hidden"><div class="progress-track"><span></span></div><small></small></div>
+    </div>
+    <div class="update-banner-actions">
+      <button class="btn btn-primary btn-sm" id="update-now">${icon('download')}Actualizar ahora</button>
+      <button class="btn btn-ghost btn-sm" id="update-later">Más tarde</button>
+    </div>`;
+  $('#update-later', banner).addEventListener('click', () => {
+    state.updateDismissed = u.latestVersion;
+    banner.remove();
+  });
+  $('#update-now', banner).addEventListener('click', async (e) => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Descargando…';
+    const r = await act(() => invoke('update:install'),
+      'Instalador en marcha: MoonClient se cerrará y se instalará encima sin borrar tus datos');
+    if (r === undefined) { btn.disabled = false; btn.innerHTML = icon('download') + 'Actualizar ahora'; }
+  });
+}
+async function checkUpdatesManual(btn) {
+  if (btn) { btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Buscando…'; }
+  const u = await act(() => invoke('update:check'));
+  if (btn) { btn.disabled = false; btn.innerHTML = icon('refresh') + 'Buscar actualizaciones'; }
+  if (u) {
+    if (state.info) state.info.updateStatus = u;
+    state.updateDismissed = null;
+    showUpdateBanner(u);
+    toast(updateStatusText(u), u.state === 'actualizacion-disponible' ? 'ok' : 'info');
+    if (state.section === 'settings') renderSettings();
+    if (state.section === 'home') renderHome();
+  }
+}
+
 /* ---------- Inicio ---------- */
 function renderHome() {
   const inst = selectedInstance(), acc = activeAccount(), s = state.settings;
@@ -260,8 +322,8 @@ function renderHome() {
         <div class="stat-sub">${inst ? 'Para la instancia seleccionada' : 'Valor por defecto'}</div></div>
       <div class="card stat-card"><div class="stat-label">Estado</div>
         <div class="stat-value" style="font-size:16.5px;padding-top:5px">${state.playing ? 'Minecraft en marcha' : state.busy ? 'Preparando el juego…' : 'Listo'}</div>
-        <div class="stat-sub">${update ? esc(typeof update === 'string' ? update : update.message || update.state || '') : 'Actualizaciones: sin comprobar'}</div>
-        <button class="btn btn-ghost btn-sm" id="home-check-update" style="margin-top:13px">${icon('refresh')}Comprobar estado</button></div>
+        <div class="stat-sub">${esc(updateStatusText(update))}</div>
+        <button class="btn btn-ghost btn-sm" id="home-check-update" style="margin-top:13px">${icon('refresh')}Buscar actualizaciones</button></div>
     </div>
     <h2 class="section-title">Novedades de Minecraft</h2>
     <div id="home-news">${state.news === null && !state.newsError
@@ -277,10 +339,7 @@ function renderHome() {
       if (r !== undefined) { inst.ramMb = v; refreshChrome(); }
     } else saveSettings({ ramMb: v }, true), toast('RAM por defecto actualizada', 'ok');
   });
-  $('#home-check-update').addEventListener('click', async () => {
-    const info = await act(() => invoke('app:info'));
-    if (info) { state.info = info; toast('Estado actualizado', 'ok'); renderHome(); }
-  });
+  $('#home-check-update').addEventListener('click', (e) => checkUpdatesManual(e.currentTarget));
   bindNews();
   if (state.news === null && !state.newsError) loadNews();
 }
@@ -982,12 +1041,12 @@ function renderProfile() {
       </div>
     </div>
     <div class="card" style="margin-top:16px">
-      <h3>${icon('search')} Buscador de skins · NameMC</h3>
-      <p class="hint" style="margin:6px 0 13px">Busca por nombre de usuario o por término (ej. dragon) en las skins públicas de
-        <a href="#" id="skin-namemc-link">NameMC</a> y póntela directo en tu cuenta con el botón. Sin sesión activa puedes guardar el PNG.</p>
+      <h3>${icon('search')} Buscador de skins</h3>
+      <p class="hint" style="margin:6px 0 13px">Busca por nombre de jugador: la skin se resuelve por la API oficial de Mojang y se previsualiza aquí mismo.
+        <a href="#" id="skin-namemc-link">Ver skins en NameMC</a> como fuente secundaria. Póntela directo en tu cuenta con el botón; sin sesión activa puedes guardar el PNG.</p>
       <div class="row">
         <div class="search-box" style="flex:1">${icon('search')}
-          <input class="input" id="skin-query" placeholder="Usuario o término: SoyHckrcitoo, dragon, robot…" aria-label="Buscar skins en NameMC"></div>
+          <input class="input" id="skin-query" placeholder="Nombre de jugador: SoyHckrcitoo, Dream, Notch…" aria-label="Buscar skins"></div>
         <select class="input" id="skin-mode" aria-label="Modo de búsqueda" style="max-width:190px">
           <option value="">Automático</option><option value="username">Por usuario</option><option value="term">Por término</option>
         </select>
@@ -1087,7 +1146,60 @@ function bindLogin() {
   });
 }
 
-/* ---------- Buscador de skins NameMC ---------- */
+/* ---------- Buscador de skins (API oficial + NameMC secundario) ---------- */
+/* Vista previa local desde la textura PNG: frente y espalda, sin servicios externos. */
+function drawSkinPreview(canvas, result) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#04060b'; ctx.fillRect(0, 0, W, H);
+  if (!result || !result.textureDataUrl) {
+    ctx.fillStyle = '#7c879e'; ctx.font = '13px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Sin vista previa', W / 2, H / 2);
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    ctx.imageSmoothingEnabled = false;
+    const slim = result.variant === 'slim';
+    const armW = slim ? 3 : 4;
+    const legacy = img.height === 32;
+    const part = (sx, sy, sw, sh, dx, dy, scale) => {
+      if (sy + sh > img.height) return;
+      ctx.drawImage(img, sx, sy, sw, sh, dx, dy, sw * scale, sh * scale);
+    };
+    const drawFigure = (ox, back) => {
+      const sc = 3.2;
+      const headX = back ? 24 : 8, hatX = back ? 56 : 40;
+      const torsoX = back ? 32 : 20, jacketX = back ? 32 : 20;
+      part(headX, 8, 8, 8, ox + 8 * sc, 8, sc);
+      part(hatX, 8, 8, 8, ox + 8 * sc, 8, sc);
+      part(torsoX, 20, 8, 12, ox + 8 * sc, 8 + 8 * sc, sc);
+      part(jacketX, 36, 8, 12, ox + 8 * sc, 8 + 8 * sc, sc);
+      const armRx = back ? 52 : 44, armLx = legacy ? armRx : (back ? 44 : 36);
+      const armRy = 20, armLy = legacy ? 20 : 52;
+      part(armRx, armRy, armW, 12, ox + (8 - armW) * sc, 8 + 8 * sc, sc);
+      part(armLx, armLy, armW, 12, ox + 16 * sc, 8 + 8 * sc, sc);
+      if (!legacy) {
+        part(back ? 52 : 44, 36, armW, 12, ox + (8 - armW) * sc, 8 + 8 * sc, sc);
+        part(back ? 52 : 44, 52, armW, 12, ox + 16 * sc, 8 + 8 * sc, sc);
+      }
+      const legRx = back ? 12 : 4, legLx = legacy ? legRx : (back ? 28 : 20);
+      part(legRx, 20, 4, 12, ox + 8 * sc, 8 + 20 * sc, sc);
+      part(legLx, legacy ? 20 : 52, 4, 12, ox + 12 * sc, 8 + 20 * sc, sc);
+      if (!legacy) {
+        part(back ? 12 : 4, 36, 4, 12, ox + 8 * sc, 8 + 20 * sc, sc);
+        part(back ? 12 : 4, 52, 4, 12, ox + 12 * sc, 8 + 20 * sc, sc);
+      }
+    };
+    drawFigure(6, false);
+    drawFigure(W / 2 + 2, true);
+    ctx.fillStyle = '#7c879e'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+    ctx.fillText('Frente', W / 4, H - 6);
+    ctx.fillText('Espalda', (W * 3) / 4, H - 6);
+  };
+  img.src = result.textureDataUrl;
+}
 function bindSkinSearch() {
   const btn = $('#skin-search-btn'), input = $('#skin-query');
   if (!btn || !input) return;
@@ -1096,7 +1208,7 @@ function bindSkinSearch() {
     if (!query) { toast('Escribe un usuario o un término para buscar skins', 'err'); return; }
     const box = $('#skin-results');
     btn.disabled = true;
-    box.innerHTML = '<div class="loading-row"><span class="spinner"></span>Buscando skins en NameMC…</div>';
+    box.innerHTML = '<div class="loading-row"><span class="spinner"></span>Buscando la skin por la API oficial de Mojang…</div>';
     try {
       const data = await invoke('skins:search', { query, mode: $('#skin-mode').value });
       const results = (data && data.results) || [];
@@ -1105,10 +1217,10 @@ function bindSkinSearch() {
           ${data && data.attributionUrl ? `<a href="#" data-skin-attr>Ver en NameMC</a>` : ''}</p>
         ${results.length ? `<div class="skin-grid">${results.map((r, i) => `
           <div class="card skin-card">
-            <img src="${esc(r.previewUrl)}" alt="Vista previa de ${esc(r.name)}" loading="lazy">
+            <canvas class="skin-preview" data-skin-canvas="${i}" width="176" height="176" role="img" aria-label="Vista previa de ${esc(r.name)}"></canvas>
             <div class="cos-name">${esc(r.name)}</div>
             <div class="cos-meta" style="justify-content:center">
-              <span class="badge">${r.source === 'mojang' ? 'API de Mojang' : 'NameMC'}</span>
+              <span class="badge">${r.source === 'mojang' ? 'API oficial de Mojang' : 'NameMC'}</span>
               ${r.variant ? `<span class="badge">${esc(r.variant)}</span>` : ''}
             </div>
             <div class="cos-actions">
@@ -1118,6 +1230,7 @@ function bindSkinSearch() {
             </div>
           </div>`).join('')}</div>`
         : '<div class="empty"><strong>Sin resultados</strong>Prueba con otro usuario o término.</div>'}`;
+      box.querySelectorAll('[data-skin-canvas]').forEach((cv) => drawSkinPreview(cv, results[Number(cv.dataset.skinCanvas)]));
       const attr = box.querySelector('[data-skin-attr]');
       if (attr) attr.addEventListener('click', (e) => { e.preventDefault(); openExternal(data.attributionUrl); });
       box.querySelectorAll('[data-skin-apply]').forEach((b) => b.addEventListener('click', async () => {
@@ -1242,10 +1355,17 @@ function renderSettings() {
             <button class="switch" role="switch" aria-checked="${!!res.fullscreen}" id="set-fullscreen" aria-label="Pantalla completa"></button></div>
           <div class="field" style="margin-top:14px"><label>Argumentos JVM extra</label>
             <textarea class="input" id="set-jvm" placeholder="-XX:+UseG1GC (déjalo vacío si no sabes qué es)">${esc(s.jvmArgs || '')}</textarea></div>
-          ${switchRow('autoUpdate', 'Actualizaciones automáticas', 'Buscar nuevas versiones de MoonClient al abrir.')}
-          <p class="hint" style="margin-top:12px">Estado de actualización: ${esc(state.info && state.info.updateStatus
-            ? (typeof state.info.updateStatus === 'string' ? state.info.updateStatus : state.info.updateStatus.message || state.info.updateStatus.state || 'sin datos')
-            : 'sin comprobar')}${state.info && state.info.dataDir ? '<br>Datos en: ' + esc(state.info.dataDir) : ''}</p>
+          ${switchRow('autoUpdate', 'Buscar actualizaciones al abrir', 'Avisa dentro de la app si hay versión nueva. Nunca instala sin tu permiso.')}
+          <div class="row" style="margin-top:13px">
+            <button class="btn btn-primary btn-sm" id="set-check-update">${icon('refresh')}Buscar actualizaciones</button>
+            ${state.info && state.info.updateStatus && state.info.updateStatus.state === 'actualizacion-disponible'
+              ? `<button class="btn btn-ghost btn-sm" id="set-install-update">${icon('download')}Actualizar ahora a ${esc(state.info.updateStatus.latestVersion)}</button>` : ''}
+          </div>
+          <p class="hint" style="margin-top:12px">Versión instalada: ${esc((state.info && state.info.version) || '?')}<br>
+            Estado de actualización: ${esc(updateStatusText(state.info && state.info.updateStatus))}
+            ${state.info && state.info.updateStatus && state.info.updateStatus.notes
+              ? `<details style="margin-top:8px"><summary>Notas de la última versión</summary><pre class="update-notes">${esc(state.info.updateStatus.notes)}</pre></details>` : ''}
+            ${state.info && state.info.dataDir ? '<br>Datos en: ' + esc(state.info.dataDir) + ' (se conservan al actualizar)' : ''}</p>
         </div>
       </div>
     </div>`;
@@ -1351,6 +1471,16 @@ function renderSettings() {
     saveSettings({ jvmArgs: e.target.value.trim() }, true);
     toast('Argumentos JVM guardados', 'ok');
   });
+  const checkBtn = $('#set-check-update', root);
+  if (checkBtn) checkBtn.addEventListener('click', (e) => checkUpdatesManual(e.currentTarget));
+  const installBtn = $('#set-install-update', root);
+  if (installBtn) installBtn.addEventListener('click', async (e) => {
+    e.currentTarget.disabled = true;
+    e.currentTarget.innerHTML = '<span class="spinner"></span>Descargando instalador…';
+    const r = await act(() => invoke('update:install'),
+      'Instalador en marcha: se instala encima sin borrar tus datos');
+    if (r === undefined) renderSettings();
+  });
 }
 
 /* ---------- Logs ---------- */
@@ -1412,9 +1542,22 @@ function bindEvents() {
   });
   window.moon.on('update:status', (p) => {
     if (state.info) state.info.updateStatus = p;
-    addLog('Actualización: ' + (typeof p === 'string' ? p : (p && (p.message || p.state)) || ''), 'log-sys');
+    addLog('Actualización: ' + updateStatusText(p), 'log-sys');
+    showUpdateBanner(p);
     if (state.section === 'home') renderHome();
-    if (state.section === 'settings') renderSettings();
+    if (state.section === 'settings' && p && p.state !== 'descargando') renderSettings();
+  });
+  window.moon.on('update:progress', (p) => {
+    const banner = $('#update-banner');
+    if (banner && p) {
+      const wrap = banner.querySelector('.update-progress');
+      if (wrap) {
+        wrap.classList.remove('hidden');
+        wrap.querySelector('.progress-track span').style.width = (p.percent || 0) + '%';
+        wrap.querySelector('small').textContent = `Descargando ${p.assetName || 'instalador'} · ${p.percent || 0}%`;
+      }
+    }
+    setProgress({ label: 'Descargando actualización', done: p && p.done, total: p && p.total, percent: p && p.percent });
   });
 }
 
@@ -1466,6 +1609,7 @@ async function init() {
     $('#app').classList.remove('hidden');
     refreshChrome();
     goto('home');
+    if (state.info) showUpdateBanner(state.info.updateStatus);
     setTimeout(() => $('#splash').remove(), 700);
   }, wait);
 }

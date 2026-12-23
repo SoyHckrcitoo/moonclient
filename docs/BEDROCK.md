@@ -1,4 +1,4 @@
-# MoonClient Bedrock móvil v0.3.0
+# MoonClient Bedrock móvil v0.4.0
 
 Módulos **integrados en el juego, como en Java**, por las vías oficiales de
 Bedrock. Nada de ventana externa flotando encima: el HUD vive dentro de
@@ -38,11 +38,13 @@ y `!moon toggle <módulo>` enciende/apaga módulos sin salir del juego.
   a su ficha oficial y no se puede jugar desde MoonClient.
 - **No incluye el juego**, no redistribuye Minecraft, no modifica su
   APK, **no inyecta código** y no se salta ninguna licencia ni compra.
-- Sin permisos peligrosos: no pide ventana sobre otras apps ni
-  servicio en primer plano. Su único permiso es **INTERNET**, solo
-  para el buscador de skins de NameMC (y fallback Mojang) cuando el
-  usuario busca. Detecta si Minecraft está instalado y comparte
-  archivos con él cuando tú lo pides.
+- Sin ventana sobre otras apps ni servicio en primer plano. Permisos:
+  **INTERNET** (buscar skins por la vía oficial y comprobar
+  actualizaciones) y **REQUEST_INSTALL_PACKAGES** (instalar la
+  actualización encima sin desinstalar; Android pide además tu
+  permiso en Ajustes la primera vez, explicado en la app). Detecta
+  si Minecraft está instalado y comparte archivos con él cuando tú
+  lo pides.
 - No afiliado a Mojang ni Microsoft.
 
 ## La app
@@ -57,23 +59,62 @@ principal siempre visible.
 | Inicio | Estado real de Minecraft instalado + versión, botón JUGAR fijo (abre el juego oficial) o Ir a Google Play, y cómo activar el pack |
 | Módulos | Toggles de cada módulo integrado, texto de la etiqueta HUD, matriz honesta de imposibles y botón «Generar e instalar pack» |
 | Packs | Generar tu `.mcaddon` con tus ajustes e importar `.mcpack/.mcaddon/.mcworld` tuyos |
-| Cosméticos | Buscador de skins NameMC con «Ponérmela directo» y catálogo de 35.000 cosméticos gratis (2.500 por tipo) con memes y animaciones de muerte/kill |
-| Ajustes | Restablecer módulos e información legal |
+| Cosméticos | Buscador de skins con «Ponérmela directo» y catálogo de 35.000 cosméticos gratis (2.500 por tipo) con memes, animaciones de muerte/kill y **vista previa animada** al tocar cada cosmético |
+| Ajustes | Actualizaciones dentro de la app, restablecer módulos e información legal |
 
-## Buscador de skins NameMC
+## Buscador de skins (vía oficial, NameMC como enlace)
 
-Busca por usuario o término con los endpoints públicos de NameMC
-(`namemc.com/search`, `namemc.com/texture/<hash>.png`, vista previa con
-`render.namemc.com`), con User-Agent propio, caché de 6 h en el
-teléfono y límite de ritmo entre peticiones. «Ponérmela directo»
-descarga el PNG validado (firma PNG y 64×64/64×32) y se lo pasa a
-Minecraft oficial para equiparla como skin clásica en el vestidor
-(Perfil → Editar personaje → skins clásicas). Bedrock no permite a
-otra app equiparla sin pasar por el juego: ese último toque es dentro
-de Minecraft, y la app lo dice tal cual. Si NameMC no responde o
-bloquea, fallback a la API pública de perfiles de Mojang por nombre
-exacto, indicado en pantalla; si también falla, error honesto con
-enlace a NameMC. NameMC no está afiliado a Mojang ni Microsoft.
+NameMC devuelve **403 Cloudflare** a peticiones directas (verificado
+el 2026-12-23), así que la búsqueda ya no depende de él: vía
+principal **oficial de Mojang** — `api.minecraftservices.com`
+lookup por nombre → `sessionserver.mojang.com` perfil → textura
+oficial de `textures.minecraft.net` — con vista previa dibujada en
+la app recortando el frente del personaje de la propia textura.
+Término sin usuario: skins populares precargadas por username
+resueltas por la misma vía. NameMC queda como botón «Ver en NameMC»
+y fuente secundaria solo si algún día responde; si da 403, la app
+sigue funcionando por la vía oficial y lo dice en una línea.
+«Ponérmela directo» descarga el PNG validado (firma PNG y
+64×64/64×32) y se lo pasa a Minecraft oficial para equiparla como
+skin clásica en el vestidor (Perfil → Editar personaje → skins
+clásicas): Bedrock no permite a otra app equiparla sin pasar por el
+juego, y la app lo dice tal cual. NameMC no está afiliado a Mojang
+ni Microsoft.
+
+## Vista previa de cosméticos
+
+Tocar cualquier cosmético abre su **vista previa animada** en la
+app: personaje de bloques dibujado con Canvas propio y el cosmético
+animado según tipo y color (aura orbitando, capa ondeando, alas
+batiendo, sombrero, máscara, mochila, accesorio y mascota
+flotantes, efecto en anillos, emote bailando, badge, muerte
+cayéndose con explosión y frase, kill con espadazo y dummy, meme
+con bocadillo), con botón **Equipar** desde el propio preview. La
+lista lleva miniatura con la forma y color de cada cosmético. Todo
+se pinta al momento, sin assets: el APK no se infla. Es orientativa:
+en el juego se ve con partículas/sonidos/mensajes de la Script API.
+
+## Actualizaciones dentro de la app
+
+Al abrir (y con botón en Ajustes) la app comprueba la última
+release de GitHub (`api.github.com/repos/SoyHckrcitoo/moonclient/
+releases/latest`), busca el `MoonClient-Bedrock-*.apk` más nuevo
+que el instalado y muestra aviso dentro de la app con «Actualizar
+ahora» y «Más tarde». Actualizar descarga el APK y lanza el
+instalador de Android para instalar **encima, sin desinstalar ni
+perder datos**. Sin forzar: error de red silencioso al abrir, solo
+avisa en búsqueda manual.
+
+**Firma:** todas las versiones desde v0.3 se firman con la misma
+clave debug persistente (certificado SHA-256
+`a861260217b0dc858dbeb1320daa0319a046329001ce26fce0cbd677315f364c`).
+La clave vive fuera de `build/` y **fuera del repo público** (nunca
+en el ZIP de código): `~/workspace/tools/moonclient-signing/` con
+respaldo en `hidden_files/moonclient-debug.keystore` del goal.
+`android/build-manual.sh` apunta ahí. Si la clave cambiara, Android
+obligaría a desinstalar: no debe cambiar nunca. (v0.1/v0.2 firmaban
+con otra clave que se perdió al regenerarse en `build/`: de v0.2 a
+v0.3 tocó reinstalar; desde v0.3 en adelante, nunca más.)
 
 ## Cosméticos: 2.500 por tipo
 
@@ -117,7 +158,7 @@ Todos funcionan dentro del juego con el pack activado en el mundo:
 | Fullbright | Script API | Visión nocturna renovada por script |
 | Etiqueta MoonClient | JSON UI | Tu texto fijo en la esquina del HUD |
 | Crosshair personalizado | Resource pack | Mira propia estilo PvP |
-| Buscador de skins NameMC | App + NameMC/Mojang | Buscar, vista previa y «Ponérmela directo» al vestidor |
+| Buscador de skins | App + Mojang oficial | Buscar por usuario, vista previa dibujada en la app y «Ponérmela directo» al vestidor; NameMC como enlace (403 directo) |
 | Cosméticos 2.500/tipo | Script API | Partículas, sonidos y mensajes; muerte/kill/memes incluidos |
 
 ## Imposibles sin modificar el juego (no se fingen)
