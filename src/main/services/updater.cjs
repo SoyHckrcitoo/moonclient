@@ -111,7 +111,6 @@ function launchViaPowerShell(file, { exePath, relaunch, spawnFn, timeoutMs }) {
       err.noFallback = true; // puede arrancar aún: no lanzar un segundo instalador
       reject(err);
     }, timeoutMs);
-    if (timer.unref) timer.unref();
     const done = (fn, value) => {
       if (settled) return;
       settled = true;
