@@ -22,6 +22,7 @@
     <span>Moon<strong>Client</strong></span>
   </a>
   <nav aria-label="Secciones">
+    <a href="#demo">Demo</a>
     <a href="#modulos">Módulos</a>
     <a href="#library">Moon Library</a>
     <a href="#rendimiento">Rendimiento</a>
@@ -40,7 +41,7 @@
     <div class="orbit orbit-a" data-parallax="0.3" aria-hidden="true"></div>
     <div class="orbit orbit-b" data-parallax="-0.22" aria-hidden="true"></div>
     <div class="hero-inner reveal">
-      <img class="hero-logo" src="assets/logo.svg" alt="Logotipo de MoonClient: luna creciente con órbita" width="92" height="92">
+      <img class="hero-logo" src="assets/app-icon.png" alt="Logotipo de MoonClient: luna creciente con órbita" width="92" height="92">
       <p class="eyebrow" id="device-eyebrow">Cliente + launcher para Minecraft Java · Windows 10/11</p>
       <h1>Your Minecraft.<br><span>Your Universe.</span></h1>
       <p class="lead" id="device-lead">Un cliente premium con identidad propia: módulos HUD y PvP, una biblioteca unificada de mods, perfiles aislados y un launcher que descarga, verifica y lanza el juego oficial sin tocar tu cuenta.</p>
@@ -87,6 +88,73 @@
       </div>
       <figcaption>Vista previa de la interfaz (ilustración hecha en HTML/CSS, no una captura real).</figcaption>
     </figure>
+  </section>
+
+  <!-- DEMO INTERACTIVA DE LA APP -->
+  <section id="demo" class="section">
+    <div class="split">
+      <div class="reveal">
+        <p class="eyebrow">Prueba la app aquí</p>
+        <h2>La app real,<br>en versión de prueba.</h2>
+        <p class="lead">Esto es una demo interactiva de MoonClient Bedrock tal como es la app de Android: toca las pestañas, activa módulos integrados y genera un pack de prueba. En la app real, ese pack se importa a tu Minecraft oficial y los módulos se ven dentro del juego.</p>
+        <ul class="ticks">
+          <li>Módulos integrados con packs oficiales, sin overlay externo</li>
+          <li>Interfaz oscura premium con navegación inferior</li>
+          <li>Todo gratis, sin pagos ni monedas</li>
+        </ul>
+        <p class="note">Demo en el navegador: no descarga ni instala nada. La descarga real es el botón de arriba según tu dispositivo.</p>
+      </div>
+      <div class="phone reveal" aria-label="Demo interactiva de la app MoonClient Bedrock">
+        <div class="phone-notch" aria-hidden="true"></div>
+        <div class="phone-screen">
+          <header class="app-head">
+            <img src="assets/app-icon.png" alt="" width="38" height="38">
+            <div><strong>MoonClient</strong><small>Bedrock · v0.2</small></div>
+            <span class="app-badge">DEMO</span>
+          </header>
+          <div class="app-pages">
+            <section class="app-page active" data-page="inicio">
+              <div class="app-card hero-card">
+                <img src="assets/app-icon.png" alt="Icono de MoonClient" width="84" height="84">
+                <h3>Your Minecraft.<br>Your Universe.</h3>
+                <p id="demo-mc-status">Minecraft Bedrock oficial: en la app real se detecta si está instalado desde Google Play.</p>
+                <button type="button" class="app-play" id="demo-play">JUGAR</button>
+              </div>
+              <div class="app-card"><strong>Módulos integrados</strong><p id="demo-summary">3 módulos activos listos para generar tu pack.</p></div>
+            </section>
+            <section class="app-page" data-page="modulos">
+              <h3 class="app-title">Módulos integrados</h3>
+              <p class="app-sub">Dentro del juego con packs oficiales. Sin overlay externo.</p>
+              <div id="demo-modules"></div>
+              <button type="button" class="app-play" id="demo-generate">Generar pack de prueba</button>
+              <p class="app-sub" id="demo-gen-status" aria-live="polite"></p>
+            </section>
+            <section class="app-page" data-page="packs">
+              <h3 class="app-title">Packs</h3>
+              <div class="app-card"><strong>MoonClient Integrated</strong><p>Tu pack de módulos: HUD, crosshair y Script API en un .mcaddon.</p><span class="chip">Generado por ti</span></div>
+              <div class="app-card"><strong>Importar pack</strong><p>.mcpack, .mcaddon y .mcworld se comparten a Minecraft para importarlos.</p><span class="chip">En la app real</span></div>
+            </section>
+            <section class="app-page" data-page="cosmeticos">
+              <h3 class="app-title">Cosméticos gratis</h3>
+              <div class="cos-grid" id="demo-cosmetics"></div>
+              <div class="app-card"><strong>Generador de skins</strong><p>Describe un estilo y la app crea tu skin 64×64.</p><canvas id="demo-skin" width="128" height="128" aria-label="Vista previa de skin generada de prueba"></canvas><button type="button" class="app-play small" id="demo-skin-btn">Generar otra</button></div>
+            </section>
+            <section class="app-page" data-page="ajustes">
+              <h3 class="app-title">Ajustes</h3>
+              <div class="app-card"><strong>Versión</strong><p>MoonClient Bedrock 0.2.0 · gratis, sin anuncios ni pagos.</p></div>
+              <div class="app-card"><strong>Legal</strong><p>Exige Minecraft oficial de Google Play. No incluye el juego ni lo modifica. Sin afiliación con Mojang ni Microsoft.</p></div>
+            </section>
+          </div>
+          <nav class="app-nav" aria-label="Pestañas de la demo">
+            <button type="button" data-tab="inicio" class="active">Inicio</button>
+            <button type="button" data-tab="modulos">Módulos</button>
+            <button type="button" data-tab="packs">Packs</button>
+            <button type="button" data-tab="cosmeticos">Cosméticos</button>
+            <button type="button" data-tab="ajustes">Ajustes</button>
+          </nav>
+        </div>
+      </div>
+    </div>
   </section>
 
   <!-- MÓDULOS -->
@@ -193,7 +261,7 @@
     <div class="grid grid-3">
       <article class="card reveal"><h3>Moon Cosmetics</h3><p>60 cosméticos propios: auras, capas, alas, sombreros, máscaras, mascotas, emotes y badges con rarezas, inventario, favoritos y presets. Cero pagos, cero monedas, cero cajas de botín.</p><span class="chip">Gratis</span></article>
       <article class="card reveal"><h3>Moon AI Studio</h3><p>Describe un cosmético y genera su textura real con editor de color, escala y transparencia, con moderación siempre activa. Generación local gratuita y proveedor IA externo opcional con tu clave.</p><span class="chip">Gratis</span></article>
-      <article class="card reveal" id="card-bedrock"><h3>MoonClient Bedrock</h3><p>Versión pequeña para Android que exige Minecraft Bedrock oficial instalado desde Google Play: servidores, overlay HUD, packs y generador de skins. Mejorará poco a poco.</p><span class="chip">APK en la release</span></article>
+      <article class="card reveal" id="card-bedrock"><h3>MoonClient Bedrock</h3><p>Versión pequeña para Android que exige Minecraft Bedrock oficial instalado desde Google Play: módulos integrados en el juego con packs, HUD dentro de Minecraft y generador de skins. Mejorará poco a poco.</p><span class="chip">APK en la release</span></article>
     </div>
   </section>
 
@@ -232,7 +300,6 @@
     <nav aria-label="Enlaces del pie">
       <a href="https://github.com/SoyHckrcitoo/moonclient">GitHub</a>
       <a href="https://github.com/SoyHckrcitoo/moonclient/releases/latest">Descargas</a>
-      <a href="https://discord.gg/N5BPNCdPkS">Discord</a>
       <a href="https://youtube.com/@soyhckrcitoo">YouTube</a>
     </nav>
     <p class="fineprint">Proyecto independiente, sin afiliación con Mojang, Microsoft, Lunar Client, Modrinth ni CurseForge.</p>

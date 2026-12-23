@@ -18,6 +18,6 @@ final class Prefs {
     int getInt(String k, int def) { return sp.getInt(k, def); }
     void setInt(String k, int v) { sp.edit().putInt(k, v).apply(); }
 
-    boolean module(String id) { return getBool("mod_" + id, false); }
-    void setModule(String id, boolean on) { setBool("mod_" + id, on); }
+    boolean module(String id) { return getBool("mod2_" + id, true); }
+    void setModule(String id, boolean on) { setBool("mod2_" + id, on); }
 }

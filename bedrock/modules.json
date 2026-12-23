@@ -1,158 +1,181 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "platform": "bedrock-android",
-  "legal": "Sin inyección ni modificar el juego oficial. Overlay externo con permiso, packs .mcpack y skins.",
+  "legal": "Módulos integrados por vías oficiales: behavior pack con Script API (@minecraft/server) y resource pack con JSON UI. Sin ventana externa, sin inyección, sin modificar el juego. Exige Minecraft Bedrock oficial de Google Play. En servidores solo si el servidor instala el pack.",
+  "sections": [
+    "Inicio",
+    "Módulos",
+    "Packs",
+    "Cosméticos",
+    "Ajustes"
+  ],
   "modules": [
     {
-      "id": "clock",
-      "name": "Reloj",
-      "category": "Overlay",
-      "state": "Implementado",
-      "note": "Hora real en el overlay flotante.",
+      "id": "coords",
+      "name": "Coordenadas XYZ",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Posición real en la actionbar del juego, como el HUD de Java.",
       "toggleable": true
     },
     {
-      "id": "stopwatch",
-      "name": "Cronómetro",
-      "category": "Overlay",
-      "state": "Implementado",
-      "note": "Toca el overlay para arrancar/parar; doble toque reinicia.",
+      "id": "direction",
+      "name": "Dirección / brújula",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Rumbo cardinal (N, NE, E…) desde tu rotación real.",
       "toggleable": true
     },
     {
-      "id": "cps",
-      "name": "Contador CPS táctil",
-      "category": "Overlay",
-      "state": "Implementado",
-      "note": "Cuenta tus toques en la zona del overlay, no clics del juego.",
+      "id": "speed",
+      "name": "Velocidad",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Metros por segundo reales desde tu velocidad en el mundo.",
       "toggleable": true
     },
     {
-      "id": "texthud",
-      "name": "Texto HUD",
-      "category": "Overlay",
-      "state": "Implementado",
-      "note": "Tu texto fijo en el overlay (ej. MoontopiaSMP).",
+      "id": "worldclock",
+      "name": "Reloj del mundo",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Día y hora del mundo (amanecer, mediodía, noche).",
       "toggleable": true
     },
     {
-      "id": "battery",
-      "name": "Batería",
-      "category": "Overlay",
-      "state": "Implementado",
-      "note": "Nivel real de batería del teléfono.",
+      "id": "vitals",
+      "name": "Vida y nivel",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Corazones actuales y nivel de experiencia en el HUD.",
       "toggleable": true
     },
     {
-      "id": "refreshrate",
-      "name": "Tasa de refresco",
-      "category": "Overlay",
-      "state": "Implementado",
-      "note": "Hz de tu pantalla. No son los FPS del juego y no se finge que lo sean.",
+      "id": "armorhud",
+      "name": "Armor HUD",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Piezas de armadura equipadas, leídas por la Script API oficial.",
+      "toggleable": true
+    },
+    {
+      "id": "potions",
+      "name": "Potion Effects HUD",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Efectos activos con nivel y segundos restantes.",
+      "toggleable": true
+    },
+    {
+      "id": "helditem",
+      "name": "Ítem en mano",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Nombre y cantidad de lo que llevas seleccionado.",
+      "toggleable": true
+    },
+    {
+      "id": "counters",
+      "name": "Kills / muertes",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Contadores persistentes por jugador en el mundo, con aviso al morir/matar.",
+      "toggleable": true
+    },
+    {
+      "id": "waypoints",
+      "name": "Waypoints",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "!moon wp set <nombre> en el chat; el HUD muestra distancia y rumbo al más cercano.",
+      "toggleable": true
+    },
+    {
+      "id": "hits",
+      "name": "Golpes por segundo",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Impactos reales registrados por el juego. No son clics: Bedrock no expone clics.",
+      "toggleable": true
+    },
+    {
+      "id": "fullbright",
+      "name": "Fullbright",
+      "category": "HUD integrado (Script API)",
+      "state": "Integrado",
+      "note": "Visión nocturna renovada por script: se ve todo claro en tu mundo.",
+      "toggleable": true
+    },
+    {
+      "id": "label",
+      "name": "Etiqueta MoonClient",
+      "category": "Resource pack (JSON UI)",
+      "state": "Integrado",
+      "note": "Tu texto fijo en la esquina del HUD del juego (JSON UI oficial).",
       "toggleable": true
     },
     {
       "id": "crosshair",
-      "name": "Crosshair overlay",
-      "category": "Overlay",
-      "state": "Implementado",
-      "note": "Mira dibujada encima, en el centro. Apaga la del juego en sus ajustes si se duplica.",
+      "name": "Crosshair personalizado",
+      "category": "Resource pack (JSON UI)",
+      "state": "Integrado",
+      "note": "Mira propia estilo PvP sustituyendo la textura del juego.",
       "toggleable": true
-    },
-    {
-      "id": "moonpack",
-      "name": "Pack MoonClient",
-      "category": "Packs",
-      "state": "Implementado",
-      "note": "Resource pack propio .mcpack con texturas y textos MoonClient.",
-      "toggleable": false
     },
     {
       "id": "skins",
       "name": "Skins y cosméticos",
-      "category": "Packs",
-      "state": "Implementado",
+      "category": "Resource pack (JSON UI)",
+      "state": "Integrado",
       "note": "Generador de skins PNG; se equipa en el vestidor del juego.",
       "toggleable": false
     },
     {
       "id": "fps",
       "name": "FPS del juego",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "Bedrock no expone sus FPS a apps externas y no inyectamos código.",
-      "toggleable": false
-    },
-    {
-      "id": "coords",
-      "name": "Coordenadas",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "La posición del mundo vive dentro del juego cerrado. Activa «Mostrar coordenadas» en los ajustes del mundo.",
-      "toggleable": false
-    },
-    {
-      "id": "armorhud",
-      "name": "Armor HUD",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "Leer tu inventario/armadura exigiría modificar el juego.",
-      "toggleable": false
-    },
-    {
-      "id": "potions",
-      "name": "Potion Effects HUD",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "Igual que Armor HUD: datos internos no accesibles legalmente.",
+      "category": "No posible sin modificar el juego",
+      "state": "No posible",
+      "note": "La Script API no expone los FPS y no inyectamos código.",
       "toggleable": false
     },
     {
       "id": "keystrokes",
       "name": "Keystrokes",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "En móvil no hay WASD; el equivalente táctil es el contador CPS del overlay.",
+      "category": "No posible sin modificar el juego",
+      "state": "No posible",
+      "note": "En móvil no hay WASD y el juego no expone las teclas/toques al pack.",
       "toggleable": false
     },
     {
       "id": "togglesprint",
       "name": "Toggle Sprint/Sneak",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "Cambiar el movimiento interno sería modificar el juego. Bedrock ya trae sprint con doble toque.",
+      "category": "No posible sin modificar el juego",
+      "state": "No posible",
+      "note": "El movimiento lo controla el cliente cerrado; un pack no puede fijarlo. Bedrock ya trae sprint con doble toque.",
       "toggleable": false
     },
     {
       "id": "freelook",
       "name": "Freelook / Zoom",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "La cámara es interna del juego cerrado.",
-      "toggleable": false
-    },
-    {
-      "id": "waypoints",
-      "name": "Waypoints",
-      "category": "Java",
-      "state": "Pendiente",
-      "note": "Solo como lista de coordenadas guardadas por ti (v0.2), sin dibujar en el mundo.",
-      "toggleable": false
-    },
-    {
-      "id": "fullbright",
-      "name": "Fullbright / Time / Weather",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "Gamma y hora del mundo son internos. Un pack puede aclarar texturas concretas.",
+      "category": "No posible sin modificar el juego",
+      "state": "No posible",
+      "note": "La cámara es interna del juego; la Script API no la mueve.",
       "toggleable": false
     },
     {
       "id": "autogg",
       "name": "Auto GG / Auto Text",
-      "category": "Java",
-      "state": "No posible en Bedrock",
-      "note": "Escribir en el chat por ti exigiría automatizar el juego; no se hace.",
+      "category": "No posible sin modificar el juego",
+      "state": "No posible",
+      "note": "Un pack no puede escribir en el chat como si fueras tú.",
+      "toggleable": false
+    },
+    {
+      "id": "servermods",
+      "name": "Módulos en servidores ajenos",
+      "category": "No posible sin modificar el juego",
+      "state": "No posible",
+      "note": "En un servidor solo funcionan los packs que instala el servidor. Ningún cliente legal mete HUD en servidores ajenos.",
       "toggleable": false
     }
   ]

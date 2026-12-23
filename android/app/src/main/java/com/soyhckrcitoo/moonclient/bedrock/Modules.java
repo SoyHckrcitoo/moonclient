@@ -1,9 +1,13 @@
 package com.soyhckrcitoo.moonclient.bedrock;
 
 /**
- * Mapeo honesto de módulos MoonClient Java -> Bedrock móvil.
- * Bedrock es cerrado: sin inyección ni modificar el juego, solo son reales
- * el overlay externo, los packs y lo que el propio juego permite.
+ * Módulos MoonClient integrados en Bedrock, como en Java pero por las vías
+ * oficiales del juego: behavior pack con Script API (@minecraft/server) y
+ * resource pack con JSON UI/texturas. Sin ventana externa, sin inyección.
+ *
+ * Dónde funcionan: en tus mundos con el pack activado. En servidores solo
+ * si el servidor instala el pack; ningún cliente puede meter módulos en un
+ * servidor ajeno sin modificar el juego, y eso no se hace ni se finge.
  */
 final class Modules {
     static final class Module {
@@ -15,48 +19,59 @@ final class Modules {
         }
     }
 
+    /** Módulos que viajan en la configuración del script generado. */
+    static final String[] SCRIPT_IDS = {
+        "coords", "direction", "speed", "worldclock", "vitals", "armorhud",
+        "potions", "helditem", "counters", "waypoints", "hits", "fullbright"
+    };
+
+    private static final String HUD = "HUD integrado (Script API)";
+    private static final String RP = "Resource pack (JSON UI)";
+    private static final String NO = "No posible sin modificar el juego";
+
     static final Module[] ALL = {
-        // Overlay externo real (permiso de Android, encima del juego)
-        new Module("clock", "Reloj", "Overlay", "Implementado",
-                "Hora real en el overlay flotante.", true),
-        new Module("stopwatch", "Cronómetro", "Overlay", "Implementado",
-                "Toca el overlay para arrancar/parar; doble toque reinicia.", true),
-        new Module("cps", "Contador CPS táctil", "Overlay", "Implementado",
-                "Cuenta tus toques en la zona del overlay, no clics del juego.", true),
-        new Module("texthud", "Texto HUD", "Overlay", "Implementado",
-                "Tu texto fijo en el overlay (ej. MoontopiaSMP).", true),
-        new Module("battery", "Batería", "Overlay", "Implementado",
-                "Nivel real de batería del teléfono.", true),
-        new Module("refreshrate", "Tasa de refresco", "Overlay", "Implementado",
-                "Hz de tu pantalla. No son los FPS del juego y no se finge que lo sean.", true),
-        new Module("crosshair", "Crosshair overlay", "Overlay", "Implementado",
-                "Mira dibujada encima, en el centro. Apaga la del juego en sus ajustes si se duplica.", true),
-        // Packs propios
-        new Module("moonpack", "Pack MoonClient", "Packs", "Implementado",
-                "Resource pack propio .mcpack con texturas y textos MoonClient.", false),
-        new Module("skins", "Skins y cosméticos", "Packs", "Implementado",
+        new Module("coords", "Coordenadas XYZ", HUD, "Integrado",
+                "Posición real en la actionbar del juego, como el HUD de Java.", true),
+        new Module("direction", "Dirección / brújula", HUD, "Integrado",
+                "Rumbo cardinal (N, NE, E…) desde tu rotación real.", true),
+        new Module("speed", "Velocidad", HUD, "Integrado",
+                "Metros por segundo reales desde tu velocidad en el mundo.", true),
+        new Module("worldclock", "Reloj del mundo", HUD, "Integrado",
+                "Día y hora del mundo (amanecer, mediodía, noche).", true),
+        new Module("vitals", "Vida y nivel", HUD, "Integrado",
+                "Corazones actuales y nivel de experiencia en el HUD.", true),
+        new Module("armorhud", "Armor HUD", HUD, "Integrado",
+                "Piezas de armadura equipadas, leídas por la Script API oficial.", true),
+        new Module("potions", "Potion Effects HUD", HUD, "Integrado",
+                "Efectos activos con nivel y segundos restantes.", true),
+        new Module("helditem", "Ítem en mano", HUD, "Integrado",
+                "Nombre y cantidad de lo que llevas seleccionado.", true),
+        new Module("counters", "Kills / muertes", HUD, "Integrado",
+                "Contadores persistentes por jugador en el mundo, con aviso al morir/matar.", true),
+        new Module("waypoints", "Waypoints", HUD, "Integrado",
+                "!moon wp set <nombre> en el chat; el HUD muestra distancia y rumbo al más cercano.", true),
+        new Module("hits", "Golpes por segundo", HUD, "Integrado",
+                "Impactos reales registrados por el juego. No son clics: Bedrock no expone clics.", true),
+        new Module("fullbright", "Fullbright", HUD, "Integrado",
+                "Visión nocturna renovada por script: se ve todo claro en tu mundo.", true),
+        new Module("label", "Etiqueta MoonClient", RP, "Integrado",
+                "Tu texto fijo en la esquina del HUD del juego (JSON UI oficial).", true),
+        new Module("crosshair", "Crosshair personalizado", RP, "Integrado",
+                "Mira propia estilo PvP sustituyendo la textura del juego.", true),
+        new Module("skins", "Skins y cosméticos", RP, "Integrado",
                 "Generador de skins PNG; se equipa en el vestidor del juego.", false),
-        // Imposibles sin tocar el interior del juego: se dice claro
-        new Module("fps", "FPS del juego", "Java", "No posible en Bedrock",
-                "Bedrock no expone sus FPS a apps externas y no inyectamos código.", false),
-        new Module("coords", "Coordenadas", "Java", "No posible en Bedrock",
-                "La posición del mundo vive dentro del juego cerrado. Activa «Mostrar coordenadas» en los ajustes del mundo.", false),
-        new Module("armorhud", "Armor HUD", "Java", "No posible en Bedrock",
-                "Leer tu inventario/armadura exigiría modificar el juego.", false),
-        new Module("potions", "Potion Effects HUD", "Java", "No posible en Bedrock",
-                "Igual que Armor HUD: datos internos no accesibles legalmente.", false),
-        new Module("keystrokes", "Keystrokes", "Java", "No posible en Bedrock",
-                "En móvil no hay WASD; el equivalente táctil es el contador CPS del overlay.", false),
-        new Module("togglesprint", "Toggle Sprint/Sneak", "Java", "No posible en Bedrock",
-                "Cambiar el movimiento interno sería modificar el juego. Bedrock ya trae sprint con doble toque.", false),
-        new Module("freelook", "Freelook / Zoom", "Java", "No posible en Bedrock",
-                "La cámara es interna del juego cerrado.", false),
-        new Module("waypoints", "Waypoints", "Java", "Pendiente",
-                "Solo como lista de coordenadas guardadas por ti (v0.2), sin dibujar en el mundo.", false),
-        new Module("fullbright", "Fullbright / Time / Weather", "Java", "No posible en Bedrock",
-                "Gamma y hora del mundo son internos. Un pack puede aclarar texturas concretas.", false),
-        new Module("autogg", "Auto GG / Auto Text", "Java", "No posible en Bedrock",
-                "Escribir en el chat por ti exigiría automatizar el juego; no se hace.", false),
+        new Module("fps", "FPS del juego", NO, "No posible",
+                "La Script API no expone los FPS y no inyectamos código.", false),
+        new Module("keystrokes", "Keystrokes", NO, "No posible",
+                "En móvil no hay WASD y el juego no expone las teclas/toques al pack.", false),
+        new Module("togglesprint", "Toggle Sprint/Sneak", NO, "No posible",
+                "El movimiento lo controla el cliente cerrado; un pack no puede fijarlo. Bedrock ya trae sprint con doble toque.", false),
+        new Module("freelook", "Freelook / Zoom", NO, "No posible",
+                "La cámara es interna del juego; la Script API no la mueve.", false),
+        new Module("autogg", "Auto GG / Auto Text", NO, "No posible",
+                "Un pack no puede escribir en el chat como si fueras tú.", false),
+        new Module("servermods", "Módulos en servidores ajenos", NO, "No posible",
+                "En un servidor solo funcionan los packs que instala el servidor. Ningún cliente legal mete HUD en servidores ajenos.", false),
     };
 
     private Modules() {}

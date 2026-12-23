@@ -1,0 +1,34 @@
+{
+  "namespace": "hud",
+  "root_panel": {
+    "modifications": [
+      {
+        "array_name": "controls",
+        "operation": "insert_back",
+        "value": [
+          {
+            "moonclient_label@hud.moonclient_label": {}
+          }
+        ]
+      }
+    ]
+  },
+  "moonclient_label": {
+    "type": "label",
+    "text": "§b🌙 MoonClient",
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "offset": [
+      6,
+      6
+    ],
+    "font_size": "normal",
+    "color": [
+      0.55,
+      0.8,
+      1.0
+    ],
+    "shadow": true,
+    "layer": 10
+  }
+}

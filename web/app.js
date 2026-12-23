@@ -15,11 +15,11 @@
     },
     android: {
       name: "Android",
-      url: RELEASE + "/download/v0.1.0/MoonClient-Bedrock-0.1.0.apk",
+      url: RELEASE + "/download/v0.1.0/MoonClient-Bedrock-0.2.0.apk",
       label: "Descargar APK para Android",
       eyebrow: "MoonClient Bedrock · Android · Requiere Minecraft de Google Play",
-      lead: "Estás en Android: MoonClient Bedrock es la versión pequeña para tu teléfono, con servidores, overlay HUD flotante, packs y generador de skins. Exige Minecraft Bedrock oficial instalado desde Google Play y mejorará poco a poco.",
-      note: "Descarga directa del APK (49 KB) desde la release oficial de GitHub. Android te pedirá permitir instalar desde tu navegador. MoonClient no incluye Minecraft: si no lo tienes, la app te manda a su ficha oficial de Google Play.",
+      lead: "Estás en Android: MoonClient Bedrock es la versión pequeña para tu teléfono, con módulos integrados dentro del juego mediante packs oficiales, HUD en pantalla y generador de skins. Exige Minecraft Bedrock oficial instalado desde Google Play y mejorará poco a poco.",
+      note: "Descarga directa del APK (367 KB) desde la release oficial de GitHub. Android te pedirá permitir instalar desde tu navegador. MoonClient no incluye Minecraft: si no lo tienes, la app te manda a su ficha oficial de Google Play.",
       note2: "APK firmado en modo debug por ahora. Necesitas Minecraft Bedrock oficial de Google Play para jugar; MoonClient no lo incluye ni lo modifica."
     },
     other: {
@@ -151,4 +151,87 @@
     });
     wrap.addEventListener("pointerleave", function () { mock.style.transform = ""; });
   }
+})();
+
+// Demo interactiva de la app en la web (prueba, no instala nada)
+(function () {
+  "use strict";
+  var modules = [
+    ["Coordenadas", "Tu posición dentro del juego", true],
+    ["Velocidad y dirección", "Bloques por segundo y rumbo", true],
+    ["Reloj del mundo", "Hora y día en el HUD", true],
+    ["Crosshair personalizado", "Mira integrada en la interfaz", false],
+    ["Waypoints", "Puntos guardados por ti", false],
+    ["Contador de muertes", "Estadísticas en pantalla", false]
+  ];
+  var wrap = document.getElementById("demo-modules");
+  function summary() {
+    var n = modules.filter(function (m) { return m[2]; }).length;
+    var el = document.getElementById("demo-summary");
+    if (el) el.textContent = n + " módulos activos listos para generar tu pack.";
+    return n;
+  }
+  if (wrap) {
+    modules.forEach(function (m, i) {
+      var row = document.createElement("div"); row.className = "module-row";
+      row.innerHTML = "<div><strong></strong><small></small></div>";
+      row.querySelector("strong").textContent = m[0];
+      row.querySelector("small").textContent = m[1];
+      var sw = document.createElement("button");
+      sw.type = "button"; sw.className = "switch"; sw.setAttribute("role", "switch");
+      sw.setAttribute("aria-checked", m[2] ? "true" : "false");
+      sw.setAttribute("aria-label", m[0]);
+      sw.addEventListener("click", function () {
+        modules[i][2] = !modules[i][2];
+        sw.setAttribute("aria-checked", modules[i][2] ? "true" : "false");
+        summary();
+      });
+      row.appendChild(sw); wrap.appendChild(row);
+    });
+    summary();
+  }
+  document.querySelectorAll(".app-nav [data-tab]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      document.querySelectorAll(".app-nav [data-tab]").forEach(function (b) { b.classList.toggle("active", b === btn); });
+      document.querySelectorAll(".app-page").forEach(function (p) { p.classList.toggle("active", p.dataset.page === btn.dataset.tab); });
+    });
+  });
+  var gen = document.getElementById("demo-generate");
+  if (gen) gen.addEventListener("click", function () {
+    var st = document.getElementById("demo-gen-status");
+    var n = summary();
+    gen.disabled = true; gen.textContent = "Generando pack…";
+    setTimeout(function () {
+      gen.disabled = false; gen.textContent = "Generar pack de prueba";
+      st.textContent = "Pack de prueba listo con " + n + " módulos. En la app real se genera el .mcaddon y se importa a tu Minecraft oficial.";
+    }, 900);
+  });
+  var play = document.getElementById("demo-play");
+  if (play) play.addEventListener("click", function () {
+    var st = document.getElementById("demo-mc-status");
+    st.textContent = "Esto es la demo web. En tu Android, este botón abre tu Minecraft Bedrock oficial instalado desde Google Play.";
+  });
+  var cos = [["Aura Lunar", "Legendary", "#f5c451"], ["Alas del Vacío", "Epic", "#b7a6ff"], ["Capa Nebulosa", "Rare", "#8fc1ff"], ["Badge Founder", "Exclusive", "#ff8fb3"]];
+  var grid = document.getElementById("demo-cosmetics");
+  if (grid) cos.forEach(function (c) {
+    var d = document.createElement("div"); d.className = "cos-item";
+    d.innerHTML = "<strong></strong><small></small>";
+    d.querySelector("strong").textContent = c[0];
+    var s = d.querySelector("small"); s.textContent = c[1] + " · Gratis"; s.style.color = c[2];
+    grid.appendChild(d);
+  });
+  var skin = document.getElementById("demo-skin");
+  function drawSkin() {
+    if (!skin) return;
+    var ctx = skin.getContext("2d"), palettes = [["#1b2340", "#8fc1ff", "#0a0e1a"], ["#241b3d", "#b7a6ff", "#0d0a1a"], ["#10262b", "#6fe3c1", "#071417"]];
+    var p = palettes[Math.floor(Math.random() * palettes.length)];
+    ctx.fillStyle = p[2]; ctx.fillRect(0, 0, 128, 128);
+    ctx.fillStyle = p[0]; ctx.fillRect(40, 14, 48, 48); ctx.fillRect(34, 66, 60, 46);
+    ctx.fillStyle = p[1]; ctx.fillRect(50, 36, 10, 8); ctx.fillRect(70, 36, 10, 8); ctx.fillRect(58, 78, 14, 22);
+    ctx.fillStyle = "#f2c9a4"; ctx.fillRect(46, 30, 36, 26);
+    ctx.fillStyle = "#14100e"; ctx.fillRect(40, 14, 48, 18);
+  }
+  drawSkin();
+  var skinBtn = document.getElementById("demo-skin-btn");
+  if (skinBtn) skinBtn.addEventListener("click", drawSkin);
 })();

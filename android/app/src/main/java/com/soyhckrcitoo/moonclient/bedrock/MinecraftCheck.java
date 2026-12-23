@@ -51,25 +51,4 @@ final class MinecraftCheck {
         }
     }
 
-    /**
-     * Enlace oficial de Bedrock para añadir un servidor externo.
-     * Formato documentado por la comunidad/Mojang:
-     * minecraft://addExternalServer=NOMBRE|DIRECCION:PUERTO
-     */
-    static Uri addServerUri(String name, String host, int port) {
-        String safeName = name.replace("|", " ").trim();
-        return Uri.parse("minecraft://addExternalServer="
-                + Uri.encode(safeName) + "|" + host.trim() + ":" + port);
-    }
-
-    static boolean openAddServer(Context c, String name, String host, int port) {
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, addServerUri(name, host, port));
-            i.setPackage(PACKAGE);
-            c.startActivity(i);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
 }

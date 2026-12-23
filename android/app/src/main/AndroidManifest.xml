@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Overlay flotante: solo se pide al usuario al activar el módulo. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <!-- Detectar el Minecraft Bedrock oficial instalado. Sin esto Android 11+
          oculta el paquete y no podríamos decir la verdad sobre si está. -->
@@ -14,10 +9,6 @@
         <intent>
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="market" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="minecraft" />
         </intent>
     </queries>
 
@@ -38,15 +29,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-
-        <service
-            android:name=".OverlayService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="HUD externo opcional de MoonClient (reloj, cronómetro, texto) sobre otras apps, activado por el usuario." />
-        </service>
 
         <provider
             android:name=".ShareProvider"
