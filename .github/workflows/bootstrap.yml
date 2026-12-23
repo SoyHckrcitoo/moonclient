@@ -14,15 +14,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release download v0.1.0 --pattern 'MoonClient-codigo-0.1.0.zip' --clobber
+          gh release download --pattern 'MoonClient-codigo-*.zip' --clobber
           rm -rf /tmp/moonclient-src && mkdir -p /tmp/moonclient-src
-          unzip -q -o MoonClient-codigo-0.1.0.zip -d /tmp/moonclient-src
+          unzip -q -o MoonClient-codigo-*.zip -d /tmp/moonclient-src
           rsync -a --exclude '.github/' --exclude 'node_modules/' --exclude 'dist/' /tmp/moonclient-src/moonclient/ ./
-          rm -f MoonClient-codigo-0.1.0.zip
+          rm -f MoonClient-codigo-*.zip
           git config user.name "SoyHckrcitoo"
           git config user.email "219425152+SoyHckrcitoo@users.noreply.github.com"
           git add -A
-          git diff --cached --quiet || git commit -m "MoonClient 0.1.0: launcher, Moon Library, Moon Cosmetics, AI Studio, Bedrock y web"
+          git diff --cached --quiet || git commit -m "MoonClient: actualizacion desde ZIP de release"
           git push
   build-windows:
     needs: unpack
@@ -53,7 +53,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v0.1.0 dist/MoonClient-Setup-0.1.0.exe --clobber
+        run: gh release upload v0.2.0 dist/MoonClient-Setup-0.2.0.exe --clobber
   pages:
     needs: unpack
     runs-on: ubuntu-latest
@@ -70,8 +70,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p web/downloads
-          gh release download v0.1.0 --pattern 'MoonClient-Setup-0.1.0.exe' --dir web/downloads --clobber
-          gh release download v0.1.0 --pattern 'MoonClient-Bedrock-*.apk' --dir web/downloads --clobber
+          gh release download --pattern 'MoonClient-Setup-*.exe' --dir web/downloads --clobber
+          gh release download --pattern 'MoonClient-Bedrock-*.apk' --dir web/downloads --clobber
           ls -lh web/downloads
       - uses: actions/configure-pages@v5
         with:
